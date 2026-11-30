@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#6d5bd0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c111d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="얌이">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>얌이 대시보드</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --panel:#ffffff; --panel2:#fafbff; --ink:#141a26; --muted:#66708a; --line:#e3e7f1;
+    --brand:#4f46e5; --brand2:#7c3aed; --brand-soft:#eef0ff;
+    --win:#e11d48; --win-soft:#ffe9ef;
+    --trial:#0d9488; --trial-soft:#e3f8f4;
+    --giveaway:#7c3aed; --giveaway-soft:#f2eafe;
+    --money:#c2740a; --money-soft:#fff3df;
+    --routine:#2563eb; --routine-soft:#e7f0ff;
+    --waiting:#5b6779; --waiting-soft:#eef1f6;
+    --alert:#b42318; --alert-soft:#fdecea;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 10px 26px -16px rgba(16,24,40,.35);
+  }
+  html[data-theme="dark"]{
+    --bg:#0c111d; --panel:#151c2c; --panel2:#1a2233; --ink:#e9edf7; --muted:#98a3bd; --line:#26304a;
+    --brand:#8b86ff; --brand2:#b18bff; --brand-soft:#20233f;
+    --win:#ff6b8b; --win-soft:#33121c;
+    --trial:#3fd0bd; --trial-soft:#0f2b29;
+    --giveaway:#b491ff; --giveaway-soft:#241a3a;
+    --money:#f0b45a; --money-soft:#31240f;
+    --routine:#7aa8ff; --routine-soft:#152340;
+    --waiting:#a5b1c6; --waiting-soft:#1c2434;
+    --alert:#ff8e82; --alert-soft:#3a1613;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 14px 34px -18px rgba(0,0,0,.9);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:15px;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:40px;
+  }
+  a{color:var(--brand); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .skip{position:absolute;left:-9999px}
+  .skip:focus{left:8px;top:8px;background:var(--panel);padding:8px;z-index:60;border-radius:8px}
+
+  /* ---------- header ---------- */
+  header.top{
+    position:sticky; top:0; z-index:30;
+    backdrop-filter:saturate(150%) blur(12px);
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .top-inner{max-width:1240px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;font-size:22px;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;
+    box-shadow:0 6px 16px -8px var(--brand);
+  }
+  h1{margin:0;font-size:19px;letter-spacing:-.02em}
+  .stamp{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .tools{margin-left:auto;display:flex;align-items:center;gap:8px;flex:1 1 260px;justify-content:flex-end}
+  .search{
+    position:relative;flex:1 1 220px;max-width:360px;
+  }
+  .search input{
+    width:100%;padding:10px 12px 10px 34px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink);font-size:14px;outline:none;
+  }
+  .search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+  .search::before{content:"🔍";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.75}
+  .icon-btn{
+    width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);
+    color:var(--ink);font-size:17px;cursor:pointer;display:grid;place-items:center;
+  }
+  .icon-btn:hover{border-color:var(--brand)}
+
+  main{max-width:1240px;margin:0 auto;padding:18px}
+
+  /* ---------- urgent ---------- */
+  .urgent{
+    display:grid;gap:10px;margin:2px 0 18px;
+  }
+  .urgent-card{
+    display:flex;gap:12px;align-items:flex-start;
+    background:var(--alert-soft);border:1px solid color-mix(in srgb,var(--alert) 30%,transparent);
+    border-left:5px solid var(--alert);border-radius:14px;padding:12px 14px;
+  }
+  .urgent-card .u-ico{font-size:18px;line-height:1.2}
+  .urgent-card h4{margin:0 0 2px;font-size:14.5px;color:var(--alert)}
+  .urgent-card p{margin:0;font-size:13.5px;color:var(--ink)}
+  .urgent-card .u-link{margin-left:auto;white-space:nowrap;font-size:12.5px;font-weight:600;background:none;border:0;color:var(--alert);cursor:pointer;padding:6px 2px}
+
+  /* ---------- kpi ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:18px}
+  .kpi{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .kpi::after{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--brand);opacity:.9}
+  .kpi.k2::after{background:linear-gradient(90deg,var(--win),var(--money))}
+  .kpi.k3::after{background:var(--routine)}
+  .kpi.k4::after{background:var(--giveaway)}
+  .kpi.k5::after{background:var(--money)}
+  .kpi .label{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.01em}
+  .kpi .value{font-size:26px;font-weight:800;letter-spacing:-.03em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .kpi .value small{font-size:13px;font-weight:700;letter-spacing:0;margin-left:2px}
+  .kpi .hint{font-size:12px;color:var(--muted);line-height:1.35}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin;
+  }
+  .tab{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+    padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
+    color:var(--ink);font-size:13.5px;font-weight:650;cursor:pointer;white-space:nowrap;
+  }
+  .tab:hover{border-color:var(--brand)}
+  .tab .cnt{
+    font-size:11.5px;font-weight:800;background:var(--brand-soft);color:var(--brand);
+    padding:1px 7px;border-radius:999px;font-variant-numeric:tabular-nums;
+  }
+  .tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .tab[aria-selected="true"] .cnt{background:rgba(255,255,255,.22);color:#fff}
+
+  /* ---------- controls ---------- */
+  .controls{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    margin:6px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);
+  }
+  .controls label{font-size:12.5px;color:var(--muted);font-weight:650}
+  select{
+    padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+    color:var(--ink);font-size:13.5px;font-family:inherit;outline:none;
+  }
+  select:focus{border-color:var(--brand)}
+  .ghost{
+    padding:8px 12px;border-radius:10px;border:1px dashed var(--line);background:transparent;
+    color:var(--muted);font-size:13px;cursor:pointer;font-family:inherit;
+  }
+  .ghost:hover{color:var(--brand);border-color:var(--brand)}
+  .result-count{margin-left:auto;font-size:12.5px;color:var(--muted)}
+  .result-count b{color:var(--ink)}
+
+  /* ---------- timeline ---------- */
+  .section-title{display:flex;align-items:baseline;gap:10px;margin:22px 2px 10px}
+  .section-title h2{margin:0;font-size:15.5px;letter-spacing:-.01em}
+  .section-title span{font-size:12.5px;color:var(--muted)}
+  .timeline{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin}
+  .day{
+    flex:0 0 auto;min-width:104px;border:1px solid var(--line);background:var(--panel);border-radius:14px;
+    padding:10px 12px;cursor:pointer;text-align:left;color:var(--ink);font-family:inherit;
+    display:flex;flex-direction:column;gap:4px;position:relative;
+  }
+  .day:hover{border-color:var(--brand)}
+  .day[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 18%,transparent) inset}
+  .day .d-date{font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .day .d-dow{font-size:11px;color:var(--muted);font-weight:650;margin-left:4px}
+  .day .d-meta{font-size:11.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+  .day .d-count{font-weight:800;color:var(--ink)}
+  .day.is-today{border-color:color-mix(in srgb,var(--alert) 45%,var(--line))}
+  .day.is-today .d-date{color:var(--alert)}
+  .day .dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+
+  /* ---------- rounds ---------- */
+  .rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  .round{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);
+  }
+  .round.done{opacity:.72}
+  .round-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .round-head strong{font-size:13.5px}
+  .round-head .r-when{font-size:12px;color:var(--muted);font-weight:650}
+  .round p{margin:6px 0 0;font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .round .r-tag{margin-left:auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+  .round.done .r-tag{background:var(--waiting-soft);color:var(--waiting)}
+
+  /* ---------- cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(302px,1fr));gap:12px;margin-top:4px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 15px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;
+    position:relative;overflow:hidden;transition:transform .14s ease, border-color .14s ease;
+  }
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+  .card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+  .card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cat-tag{font-size:11.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px}
+  .badge{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid transparent}
+  .st-wait{background:var(--routine-soft);color:var(--routine)}
+  .st-win{background:var(--win-soft);color:var(--win);border-color:color-mix(in srgb,var(--win) 30%,transparent)}
+  .st-auto{background:var(--giveaway-soft);color:var(--giveaway)}
+  .st-check{background:var(--money-soft);color:var(--money)}
+  .st-done{background:var(--waiting-soft);color:var(--waiting)}
+  .card h3{margin:0;font-size:15px;line-height:1.35;letter-spacing:-.01em}
+  .card .sub{margin:0;font-size:12.8px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:auto}
+  .card .meta .m-date{font-weight:750;color:var(--ink);background:var(--panel2);border:1px solid var(--line);padding:2px 8px;border-radius:8px}
+  .card .meta .m-host{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .card-foot{display:flex;align-items:center;gap:8px;border-top:1px dashed var(--line);padding-top:8px}
+  .count-chip{font-size:11.5px;font-weight:800;color:var(--muted)}
+  .more{
+    margin-left:auto;border:0;background:none;color:var(--brand);font-size:12.5px;font-weight:800;
+    cursor:pointer;padding:4px 2px;font-family:inherit;
+  }
+  .more:hover{text-decoration:underline}
+  .empty{padding:40px 16px;text-align:center;color:var(--muted);font-size:14px}
+
+  /* ---------- footer ---------- */
+  footer{max-width:1240px;margin:30px auto 0;padding:16px 18px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.7}
+  footer code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:11.5px;color:var(--ink)}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed;inset:0;z-index:50;display:none}
+  .modal.open{display:block}
+  .modal .backdrop{position:absolute;inset:0;background:rgba(9,13,22,.55);backdrop-filter:blur(2px)}
+  .modal .panel{
+    position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+    width:min(680px,100%);max-height:88vh;overflow:auto;background:var(--panel);
+    border-radius:20px 20px 0 0;border:1px solid var(--line);box-shadow:0 -10px 50px rgba(0,0,0,.35);
+    padding:18px 20px 26px;animation:up .18s ease-out;
+  }
+  @keyframes up{from{transform:translate(-50%,18px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}
+  @media (min-width:720px){
+    .modal .panel{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:20px;max-height:84vh;animation:pop .16s ease-out}
+    @keyframes pop{from{transform:translate(-50%,-46%);opacity:.4}to{transform:translate(-50%,-50%);opacity:1}}
+  }
+  .m-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+  .m-head h3{margin:0;font-size:18px;line-height:1.35;letter-spacing:-.02em}
+  .m-close{
+    margin-left:auto;flex:0 0 auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--ink);font-size:16px;cursor:pointer;
+  }
+  .m-tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+  .m-table{width:100%;border-collapse:collapse;font-size:13.5px}
+  .m-table th,.m-table td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .m-table th{width:34%;color:var(--muted);font-weight:700;font-size:12.5px;white-space:nowrap}
+  .m-notes{margin:14px 0 0;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}
+  .m-notes h4{margin:0 0 6px;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+  .m-notes ul{margin:0;padding-left:18px;font-size:13px}
+  .m-notes li{margin:3px 0}
+  .m-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .m-links a{
+    font-size:12.5px;font-weight:750;border:1px solid var(--line);background:var(--panel2);
+    padding:7px 11px;border-radius:10px;color:var(--brand);
+  }
+  .m-src{margin:14px 0 0;font-size:11.5px;color:var(--muted);word-break:break-all}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+
+  @media (max-width:560px){
+    main{padding:14px 12px}
+    .top-inner{padding:12px}
+    h1{font-size:17px}
+    .stamp{font-size:11.5px}
+    .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+    .kpi .value{font-size:22px}
+    .grid{grid-template-columns:1fr}
+    .urgent-card{flex-wrap:wrap}
+    .urgent-card .u-link{margin-left:auto; order:9}
+    .result-count{margin-left:0;width:100%}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#list">목록으로 건너뛰기</a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🐱</div>
+      <div>
+        <h1>얌이 대시보드</h1>
+        <p class="stamp">마지막 업데이트: 2026-11-30 22:35 KST · 개인 비서 얌이</p>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="search">
+        <input id="q" type="search" placeholder="이벤트·주최·경품·계정 검색" aria-label="검색">
+      </div>
+      <button class="icon-btn" id="themeBtn" title="다크 모드 전환" aria-label="다크 모드 전환">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="urgent" class="urgent" aria-label="오늘 급한 일"></section>
+  <section id="kpis" class="kpis" aria-label="요약"></section>
+
+  <nav id="tabs" class="tabs" role="tablist" aria-label="분류"></nav>
+
+  <div class="controls">
+    <label for="statusFilter">상태</label>
+    <select id="statusFilter">
+      <option value="all">전체 상태</option>
+      <option value="발표대기">발표대기</option>
+      <option value="당첨">당첨</option>
+      <option value="자동실행">자동실행</option>
+      <option value="확인필요">확인필요</option>
+      <option value="확인완료">확인완료</option>
+    </select>
+    <label for="sortBy">정렬</label>
+    <select id="sortBy">
+      <option value="date">날짜 빠른 순</option>
+      <option value="status">상태 순</option>
+      <option value="cat">분류 순</option>
+    </select>
+    <button class="ghost" id="resetBtn">필터 초기화</button>
+    <div class="result-count" id="resultCount"></div>
+  </div>
+
+  <div class="section-title">
+    <h2>📅 발표·마감 타임라인</h2>
+    <span>날짜를 누르면 그날 것만 보입니다</span>
+  </div>
+  <div id="timeline" class="timeline" aria-label="날짜별 타임라인"></div>
+
+  <div class="section-title">
+    <h2>⏱ 다음 확인 회차</h2>
+    <span>예약된 당첨 발표 확인이 도는 시각입니다</span>
+  </div>
+  <div id="rounds" class="rounds"></div>
+
+  <div class="section-title" id="listTitle">
+    <h2>🗂 챙기는 것 전체</h2>
+    <span id="listSub"></span>
+  </div>
+  <section id="list" class="grid" aria-live="polite"></section>
+  <p id="empty" class="empty" hidden>조건에 맞는 항목이 없습니다. 필터를 초기화해 보세요.</p>
+
+  <footer>
+    <p><strong>데이터 출처</strong> — 내부 기록(예약 작업 일정·회차, 응모 결과 요약, 적립 내역).</p>
+    <p>모든 금액은 실제 응모·신청 화면에서 확인된 값이며, 확인되지 않은 항목은 <em>미표기·추정</em>으로 적었습니다. 이 페이지는 외부 스크립트·폰트 없이 단일 파일로 동작합니다(GitHub Pages 바로 배포 가능).</p>
+  </footer>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="backdrop" data-close></div>
+  <div class="panel">
+    <div class="m-head">
+      <h3 id="mTitle"></h3>
+      <button class="m-close" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="m-tags" id="mTags"></div>
+    <table class="m-table"><tbody id="mRows"></tbody></table>
+    <div class="m-notes" id="mNotes"></div>
+    <div class="m-links" id="mLinks"></div>
+    <p class="m-src" id="mSrc"></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =========================================================
+   데이터 (2026-11-30 22:35 KST 기준, 파일에서 직접 확인)
+   ========================================================= */
+var CATS = {
+  win:      {label:"당첨·후기",     emoji:"🎉", color:"var(--win)",      soft:"var(--win-soft)"},
+  trial:    {label:"체험단",        emoji:"🛒", color:"var(--trial)",    soft:"var(--trial-soft)"},
+  giveaway: {label:"경품·설문·SNS", emoji:"🎁", color:"var(--giveaway)", soft:"var(--giveaway-soft)"},
+  money:    {label:"적립·수익화",   emoji:"💰", color:"var(--money)",    soft:"var(--money-soft)"},
+  routine:  {label:"매일·예약 루틴", emoji:"⏰", color:"var(--routine)",  soft:"var(--routine-soft)"},
+  waiting:  {label:"대기·확인필요", emoji:"⏳", color:"var(--waiting)",  soft:"var(--waiting-soft)"}
+};
+
+var STATUS_CLASS = {"발표대기":"st-wait","당첨":"st-win","자동실행":"st-auto","확인필요":"st-check","확인완료":"st-done"};
+
+var ACCOUNT_LINE = "네이버 개인 계정 · 인스타 계정 · 유튜브 계정 · 개인 이메일";
+var ADDRESS_LINE = "등록된 기본 배송지";
+
+var ITEMS = [
+/* ---------------- 🎉 당첨·후기 ---------------- */
+{
+  id:"w1", cat:"win", st:"당첨", n:1,
+  t:"무신사 체험단 첫 당첨 — 후기 작성 필수",
+  s:"[디퍼] [탄력충전 SET] 피디알엔큐브 미들샷 2000 세럼 30ml 2EA · 0원 자동결제",
+  host:"무신사 체험단", prize:"세럼 30ml 2EA (결제 0원)",
+  applied:"11/21 신청 → 11/30 14:16 0원 자동결제",
+  d:"2026-12-04", dl:"후기 12/4~12/18",
+  rows:[
+    ["결제 금액","0원 (체험단 자동결제)"],
+    ["배송","12/2 발송 예정"],
+    ["배송지",ADDRESS_LINE],
+    ["후기 기간","2026-12-04 ~ 12-18 (필수)"],
+    ["리마인드","12/5 10:00 · 12/15 10:00 (예약 루틴)"],
+    ["계정","무신사 개인 계정"]
+  ],
+  notes:[
+    "무신사 체험단 14건 중 첫 당첨입니다. 11/30 14:16 0원 자동결제 메일로 확인했습니다.",
+    "후기를 기간 안에 쓰지 않으면 추후 체험단 당첨이 제한될 수 있습니다.",
+    "후기 문구는 사진·사용감을 받은 뒤 작성해 사전 승인을 받는 방식으로 진행합니다."
+  ],
+  links:[["무신사 체험단","https://www.musinsa.com/preuser/main"]],
+  src:"내부 기록"
+},
+
+/* ---------------- 🛒 체험단 ---------------- */
+{
+  id:"t1", cat:"trial", st:"발표대기", n:5,
+  t:"11번가 체험단 5건 (11/30 마감분)",
+  s:"타트체리주스 2종 · PDRN 연어 재생크림 · 무선 LED 센서등 · 자석 뱀 RC 완구",
+  host:"11번가 체험단", prize:"상품 5종 (전부 0원)",
+  applied:"2026-11-30 21:09 신청 (30건 일괄)",
+  d:"2026-12-01", dl:"발표 12/1 10:00",
+  rows:[
+    ["추첨 인원","5명·5명·10명·1명·10명"],
+    ["발표","12/1(화) 10:00 — 11톡(카카오 알림톡) 개별 발송"],
+    ["발송","12/4"],
+    ["후기","12/6 ~ 12/16 (필수)"],
+    ["비용","0원 — 상품가·배송비·결제 단계 없음"],
+    ["배송지",ADDRESS_LINE],
+    ["로그인","카카오 간편로그인"]
+  ],
+  notes:[
+    "당첨 후 취소·변경·환불 불가, 재판매 금지(적발 시 영구 제한).",
+    "리뷰 기간 내 후기 미작성 시 추후 당첨 제한 — 배송 지연은 고객센터 소명 시 예외.",
+    "미당첨자는 별도 안내가 없어 마이페이지 '신청' 탭으로 확인해야 합니다."
+  ],
+  links:[["11번가 나의 체험단","https://m.11st.co.kr/trials"]],
+  src:"내부 기록"
+},
+{
+  id:"t2", cat:"trial", st:"발표대기", n:5,
+  t:"11번가 체험단 5건 (12/1 마감분)",
+  s:"포기김치 5kg · 모던돼지국밥 밀키트 · 칼마디아 2통 · 브이텍 사생활보호필름 2종",
+  host:"11번가 체험단", prize:"상품 5종 (전부 0원)",
+  applied:"2026-11-30 21:09 신청",
+  d:"2026-12-02", dl:"발표 12/2",
+  rows:[
+    ["추첨 인원","10명·2명·10명·30명·20명"],
+    ["발표","12/2(수) — 11톡 개별 발송"],
+    ["발송","12/7"],
+    ["후기","12/9 ~ 12/19 (필수)"],
+    ["비용","0원"],
+    ["배송지",ADDRESS_LINE]
+  ],
+  notes:["옵션 표기 상품은 신청 화면 기본 옵션으로 접수됐습니다(브이텍 필름 2종)."],
+  links:[["11번가 나의 체험단","https://m.11st.co.kr/trials"]],
+  src:"내부 기록"
+},
+{
+  id:"t3", cat:"trial", st:"발표대기", n:6,
+  t:"11번가 체험단 6건 (12/2 마감분) — 고양이 간식 포함",
+  s:"자숙문어 · 홍감자 2kg · 미니 핫팩 · 손발스텝퍼 · 수면양말 · 로얄 고양이캔 24개입",
+  host:"11번가 체험단", prize:"상품 6종 (전부 0원)",
+  applied:"2026-11-30 21:09 신청",
+  d:"2026-12-03", dl:"발표 12/3",
+  rows:[
+    ["추첨 인원","10명·1명·3명·5명·3명·10명"],
+    ["발표","12/3(목) — 11톡 개별 발송"],
+    ["발송","12/8"],
+    ["후기","12/10 ~ 12/20 (필수)"],
+    ["비용","0원"],
+    ["얌이·쿠키","로얄 듬뿍 콤보 고양이캔 24개입 포함"]
+  ],
+  notes:["고양이캔은 얌이·쿠키 간식용으로 신청했습니다."],
+  links:[["11번가 나의 체험단","https://m.11st.co.kr/trials"]],
+  src:"내부 기록"
+},
+{
+  id:"t4", cat:"trial", st:"발표대기", n:5,
+  t:"11번가 체험단 5건 (12/3 마감분) — 고양이 파테 포함",
+  s:"뽀모도로 타이머 · 아기물티슈 · 하이드로겔 마스크 · 화이트닝 로션 · 펫토리아 고양이 파테 12개",
+  host:"11번가 체험단", prize:"상품 5종 (전부 0원)",
+  applied:"2026-11-30 21:09 신청",
+  d:"2026-12-04", dl:"발표 12/4",
+  rows:[
+    ["추첨 인원","8명·5명·20명·20명·20명"],
+    ["발표","12/4(금) — 11톡 개별 발송"],
+    ["발송","12/9"],
+    ["후기","12/11 ~ 12/21 (필수)"],
+    ["비용","0원"],
+    ["얌이·쿠키","펫토리아 한캔뚝딱 습식 파테 375g×12개 포함"]
+  ],
+  notes:["아기물티슈는 아동용품이지만 사용 제한이 없어 신청했습니다(11번가 체험단 자체는 아동 이벤트 아님)."],
+  links:[["11번가 나의 체험단","https://m.11st.co.kr/trials"]],
+  src:"내부 기록"
+},
+{
+  id:"t5", cat:"trial", st:"발표대기", n:9,
+  t:"11번가 체험단 9건 (12/6 마감분)",
+  s:"온수 찜질기 · 간장게장 · 떡볶이떡 · 리치크림 · 오곡 크리스프 · 삼대오백 4종",
+  host:"11번가 체험단", prize:"상품 9종 (전부 0원)",
+  applied:"2026-11-30 21:09 신청",
+  d:"2026-12-07", dl:"발표 12/7",
+  rows:[
+    ["추첨 인원","8명·5명·5명·20명·3명·10명×4"],
+    ["발표","12/7(월) — 11톡 개별 발송"],
+    ["발송","12/10"],
+    ["후기","12/12 ~ 12/22 (필수)"],
+    ["비용","0원"],
+    ["옵션","곡결 오곡 크리스프 · 삼대오백 크레아틴/글루타민/EAA/프리워크아웃"]
+  ],
+  notes:["30건 중 마지막 묶음입니다. 4건은 같은 브랜드(삼대오백) 다른 제품이라 중복 당첨은 브랜드 정책에 따릅니다."],
+  links:[["11번가 나의 체험단","https://m.11st.co.kr/trials"]],
+  src:"내부 기록"
+},
+{
+  id:"t6", cat:"trial", st:"확인필요", n:13,
+  t:"무신사 체험단 나머지 13건 — 당첨 여부 미확정",
+  s:"11/30 14:00 발표분. 사이트가 5일째 403(Cloudflare)이라 화면 확인 불가",
+  host:"무신사 체험단", prize:"해당 없음(확인 중)",
+  applied:"2026-11-20 13건 · 11/21 1건",
+  d:"2026-11-30", dl:"발표 11/30 (확인 불가)",
+  rows:[
+    ["발표","11/30 14:00 (13건)"],
+    ["확인 상태","14:05·14:10·16:00·18:33·18:45·19:05·19:16 접속 모두 보안 확인 화면에서 멈춤"],
+    ["근거","Gmail 전체(스팸 포함)에서 0원 주문확인 메일은 14:16 1건뿐"],
+    ["추정","나머지 13건은 미당첨으로 추정 (확정 아님)"],
+    ["확인 방법","차단이 풀리면 preuser/main에서 확정 확인"]
+  ],
+  notes:[
+    "무신사 체험단 당첨은 0원 자동결제 → 주문확인 메일이 오는 구조라, 메일이 없다는 것 자체가 미당첨 근거의 하나입니다.",
+    "사이트 차단이 계속되면 앱 알림으로 대체 확인이 필요합니다."
+  ],
+  links:[["무신사 체험단","https://www.musinsa.com/preuser/main"]],
+  src:"내부 기록"
+},
+{
+  id:"t7", cat:"trial", st:"발표대기", n:3,
+  t:"네이버 무료체험 3건 — 발표 12/2",
+  s:"닥터올가 AFA 베리어 플루이드(10:00) · 닥터펩티 징크 세럼(11:00) · 닥터펩티 비타 세럼(11:00)",
+  host:"네이버 무료체험", prize:"본품 3종 (0원, 당첨 시 후기 필수)",
+  applied:"11/18~11/23 신청",
+  d:"2026-12-02", dl:"발표 12/2 11:15 확인",
+  rows:[
+    ["발표","닥터올가 12/2 10:00 · 닥터펩티 2건 12/2 11:00"],
+    ["확인 회차","12/2 11:15 (예약 작업)"],
+    ["후기","당첨 시 체험 댓글·스마트스토어 후기 필수"],
+    ["배송비","닥터펩티 비타 세럼은 4,000원 표기가 있어 당첨 시 주문 화면 확인 필요"],
+    ["계정","네이버 개인 계정"]
+  ],
+  notes:["네이버 무료체험 목록 페이지가 6일째 유지보수 페이지로 넘어가 개별 상품 페이지로만 확인 중입니다."],
+  links:[["닥터올가 공지","https://shopping.naver.com/window/beauty/store/100437134/news/5003156601"],["네이버 무료체험 신청내역","https://shopping.naver.com/my/free-trial"]],
+  src:"내부 기록"
+},
+{
+  id:"t8", cat:"trial", st:"발표대기", n:2,
+  t:"네이버 무료체험 2건 — 발표 12/3",
+  s:"후르디아 레티날 B3 텐션 마스크 2매(09:00) · 닥터시드 비건 스크럽 샴푸(18:00)",
+  host:"네이버 무료체험", prize:"본품 2종 (0원, 후기 필수)",
+  applied:"11/23 신청",
+  d:"2026-12-03", dl:"발표 12/3 18:15 확인",
+  rows:[
+    ["발표","후르디아 12/3 09:00 · 닥터시드 12/3 18:00"],
+    ["확인 회차","12/3 18:15 (예약 작업)"],
+    ["후기","당첨 시 인스타·스마트스토어 후기 의무"],
+    ["계정","네이버 개인 계정"]
+  ],
+  notes:["닥터시드는 11/26 회차에서 1차 미당첨 후 재응모한 건입니다."],
+  links:[["후르디아 공지","https://shopping.naver.com/window/beauty/store/100271339/news/5003156130"],["닥터시드 공지","https://shopping.naver.com/window/beauty/store/100095742/news/5003153536"]],
+  src:"내부 기록"
+},
+{
+  id:"t9", cat:"trial", st:"발표대기", n:1,
+  t:"네이버 무료체험 — 과일나라 때싹 때필링 500ml",
+  s:"발표 12/7 17:00 · 당첨 시 12/15까지 구매평 + 블로그 후기",
+  host:"네이버 무료체험", prize:"때필링 500ml (0원)",
+  applied:"11/19 신청",
+  d:"2026-12-07", dl:"발표 12/7 17:15 확인",
+  rows:[
+    ["발표","12/7 17:00"],
+    ["확인 회차","12/7 17:15 (예약 작업)"],
+    ["후기","12/15까지 구매평 + 블로그 후기 필수"],
+    ["계정","네이버 개인 계정"]
+  ],
+  notes:[],
+  links:[["과일나라 공지","https://shopping.naver.com/window/beauty/store/1100173948/news/5003157096"]],
+  src:"내부 기록"
+},
+
+/* ---------------- 🎁 경품·설문·SNS ---------------- */
+{
+  id:"g0", cat:"giveaway", st:"확인완료", n:0,
+  t:"오늘(11/30) 발표 확인 결과 — 당첨 0건",
+  s:"14:00·18:30 두 회차 확인 · 미당첨 13건 · 발표 미게시 10~16건 · 확인 불가 3건",
+  host:"공공기관 경품 당첨 발표 확인", prize:"—",
+  applied:"—",
+  d:"2026-11-30", dl:"14:00 · 18:30 회차 완료",
+  rows:[
+    ["14:00 회차","당첨 0 / 미당첨 7 / 미게시 16 / 확인 불가 1(무신사)"],
+    ["18:30 회차","당첨 0 / 미당첨 6(산림청 포함) / 미게시 10 / 확인 불가 3"],
+    ["미당첨 확인","비짓부산 · 도시농부 · 성평등가족부 퀴즈 · 기후위기위원회 · 계양전기 · 광주북구 정책퀴즈 · 문화포털 2차 · 경남교육청 슬로건 · 문화포털 11월 · 내 손안에 서울 · 메트라이프 · NH농협 · 산림청 소나무"],
+    ["미게시","관세청 · 전력거래소 · 골프스토리 항공권 · 경주APEC · 청송군 · 익산 서동시장 · 일곡동 · KSPO 백호돌이 · 한전KDN · 국립한글박물관 등"],
+    ["확인 불가","밀양시(18시 예정, 미게시) · 무신사 13건(403) · 몽실몽실 꽁이 랜덤 15명(추첨 영상에만 명단)"]
+  ],
+  notes:[
+    "명단은 이름·휴대폰 뒷자리·인스타 계정·유튜브 계정으로 원본 대조했습니다.",
+    "내 손안에 서울 500명은 첨부 xlsx 484건을 전수 확인, 경남교육청은 접수번호 조회로 '선정되지 않았습니다'를 확인했습니다."
+  ],
+  links:[["경남교육청 당첨 조회","https://www.gnebi.kr/event-winners"]],
+  src:"내부 기록"
+},
+{
+  id:"g1", cat:"giveaway", st:"발표대기", n:1,
+  t:"서울 중구청 유튜브 채널 구독 이벤트",
+  s:"네이버페이·커피쿠폰·쿠팡캐시 2만원 각 22명 = 66명",
+  host:"서울특별시 중구", prize:"2만원 상품권 3종 중 1 (66명)",
+  applied:"2026-11-30 09:27 제출",
+  d:"2026-12-02", dl:"발표 12/2 (개별 연락·커뮤니티)",
+  rows:[
+    ["참여","구글폼 제출 — 이름·유튜브 닉네임·연락처·구독 인증샷·퀴즈 3답"],
+    ["정답 근거","① 중구 청년정책 아닌 것 ② 내편중구버스 ③ 환율 (영상 자막 직접 확인)"],
+    ["비용","0원"],
+    ["발표","12/2 개별 연락 + 유튜브 커뮤니티"]
+  ],
+  notes:["영상 3편을 직접 봐야 정답이 나오는 구조라 1번 영상은 프레임까지 확인해 풀었습니다."],
+  links:[["제출 폼","https://forms.gle/JoogXJmo78GVTpN4A"]],
+  src:"내부 기록"
+},
+{
+  id:"g2", cat:"giveaway", st:"발표대기", n:1,
+  t:"국가물산업클러스터 2026 SNS 만족도 조사",
+  s:"CU 편의점 1만원권 70명 · 폼 + 팔로우 2개 + '참여완료' 댓글까지 충족",
+  host:"국가물산업클러스터(환경부)", prize:"CU 1만원권 (70명)",
+  applied:"2026-11-30 09:39 폼 · 10:34 댓글",
+  d:"2026-12-04", dl:"발표 12/4",
+  rows:[
+    ["참여","구글폼 전 섹션 + 인스타 팔로우 인증 + 블로그 이웃 인증 + 게시물 댓글"],
+    ["필수 요건","인스타·페이스북·블로그 중 2개 이상 팔로우 → 충족"],
+    ["댓글","인스타 계정 '참여완료! 물산업 쪽 소식은 잘 못 접했는데…'"],
+    ["비용","0원"],
+    ["발표","12/4"]
+  ],
+  notes:["처음엔 댓글을 달지 않았는데, 필수 요건이라 10:34에 승인 문구 그대로 등록했습니다."],
+  links:[["이벤트 게시물","https://www.instagram.com/p/Df1kNLwD01H/"],["제출 폼","https://forms.gle/1S1qkFGYXgeNBtUe9"]],
+  src:"내부 기록"
+},
+{
+  id:"g3", cat:"giveaway", st:"발표대기", n:1,
+  t:"서울시체육회 서울스포츠 웹진 퀴즈",
+  s:"스탠리 텀블러+수건 세트 5명 · 투썸 커피 20명",
+  host:"서울특별시체육회", prize:"텀블러 세트 5명 / 투썸 20명",
+  applied:"2026-11-30 09:31 제출",
+  d:"2026-12-07", dl:"개별 연락(12/7 확인)",
+  rows:[
+    ["정답","인라인스케이트"],
+    ["참여","퀴즈 정답 + 이름·연락처·이메일 → '이벤트 등록 되었습니다'"],
+    ["비용","0원"],
+    ["발표","당첨자 개별 연락"]
+  ],
+  notes:["발표일 표기가 없어 12/7 회차에 확인 목록으로 넣었습니다."],
+  links:[["서울스포츠 웹진","https://news.seoulsports.or.kr/web/pds/event.do?pdsid=2136"]],
+  src:"내부 기록"
+},
+{
+  id:"g4", cat:"giveaway", st:"발표대기", n:1,
+  t:"시흥시정신건강복지센터 음주폐해예방 OX 퀴즈",
+  s:"배스킨라빈스 파인트 쿠폰 100명",
+  host:"시흥시정신건강복지센터", prize:"베라 파인트 (100명)",
+  applied:"2026-11-30 09:35 제출",
+  d:"2026-12-07", dl:"발표 미표기(12/7 확인)",
+  rows:[
+    ["정답","①X ②O ③혼자서 폭음하기"],
+    ["참여","구글폼 제출 + 다짐 문구"],
+    ["비용","0원"]
+  ],
+  notes:["공지에 발표일이 없어 12/7 회차 확인 목록에 넣었습니다."],
+  links:[["제출 폼","https://forms.gle/xddHs132BD7AJ44cA"]],
+  src:"내부 기록"
+},
+{
+  id:"g5", cat:"giveaway", st:"발표대기", n:1,
+  t:"산림청 I LOVE WOOD 대국민 설문조사",
+  s:"GS25 모바일 5천원권 100명",
+  host:"산림청 I LOVE WOOD", prize:"GS25 5천원 (100명)",
+  applied:"2026-11-30 09:38 제출",
+  d:"2026-12-07", dl:"발표 12/7",
+  rows:[["참여","구글폼 6개 섹션(지역·연령대·성별·관심 항목)"],["비용","0원"],["발표","12/7"]],
+  notes:[],
+  links:[["제출 폼","https://forms.gle/nt5EKPByaf3iHXDn6"]],
+  src:"내부 기록"
+},
+{
+  id:"g6", cat:"giveaway", st:"발표대기", n:1,
+  t:"한복진흥센터 2026 SNS 만족도 조사",
+  s:"올리브영 모바일 2만원권 25명",
+  host:"한복진흥센터(한국공예·디자인문화진흥원)", prize:"올리브영 2만원 (25명)",
+  applied:"2026-11-30 09:41 제출",
+  d:"2026-12-07", dl:"발표 12/7",
+  rows:[["참여","구글폼 6개 섹션 응답"],["비용","0원"],["발표","12/7"]],
+  notes:[],
+  links:[["제출 폼","https://forms.gle/NxK8ntk1RT4HdMZs8"]],
+  src:"내부 기록"
+},
+{
+  id:"g7", cat:"giveaway", st:"발표대기", n:1,
+  t:"금산군 SNS 팔로우 인증 이벤트",
+  s:"배달의민족 5천원권 100명",
+  host:"금산군", prize:"배민 5천원 (100명)",
+  applied:"2026-11-30 09:44 제출",
+  d:"2026-12-08", dl:"발표 12/8",
+  rows:[
+    ["참여","@geumsangun_official 팔로우 → 캡처 업로드 + 구글폼(인스타 계정·연락처)"],
+    ["주의","채널 중복 당첨 불가"],
+    ["비용","0원"]
+  ],
+  notes:[],
+  links:[["제출 폼","https://docs.google.com/forms/d/e/1FAIpQLSfE1lQME6bF7ArwXBwmIHwDzY8uldzF8jH2eOhdhc4VNh-5JQ/viewform"]],
+  src:"내부 기록"
+},
+{
+  id:"g8", cat:"giveaway", st:"발표대기", n:1,
+  t:"정보통신기획평가원(IITP) SNS 팔로우 인증",
+  s:"컴포즈커피 5천원권 50명",
+  host:"정보통신기획평가원", prize:"컴포즈 5천원 (50명)",
+  applied:"2026-11-30 09:47 제출",
+  d:"2026-12-07", dl:"발표 12/7",
+  rows:[["참여","@iitp.kr 팔로우 → 캡처 + 네이버폼"],["비용","0원"],["발표","12/7"]],
+  notes:[],
+  links:[["네이버폼","https://naver.me/GKIR37vJ"]],
+  src:"내부 기록"
+},
+{
+  id:"g9", cat:"giveaway", st:"발표대기", n:1,
+  t:"부산 연제구 공식 유튜브 구독 감사 이벤트",
+  s:"다이소 모바일 1만원권 100명",
+  host:"부산광역시 연제구", prize:"다이소 1만원 (100명)",
+  applied:"2026-11-30 09:52 제출",
+  d:"2026-12-03", dl:"발표 12/3",
+  rows:[["참여","연제구청 유튜브 구독 캡처 + 네이버폼"],["비용","0원"],["발표","12/3 연제구 유튜브"]],
+  notes:["구독 채널: 부산광역시연제구청(@Yeonjegu)."],
+  links:[["이벤트 게시물","https://www.instagram.com/yeonjegu.kr/p/DfyD_gbH2Mn/"]],
+  src:"내부 기록"
+},
+{
+  id:"g10", cat:"giveaway", st:"발표대기", n:1,
+  t:"키움투자자산운용 K-차세대 성장산업 펀드 블로그 퀴즈",
+  s:"파리바게뜨 케이크 10명 + 투썸 아메리카노 150명",
+  host:"키움투자자산운용", prize:"케이크 10명 / 투썸 150명",
+  applied:"2026-11-30 10:30 댓글 + 폼 제출",
+  d:"2026-12-10", dl:"발표 12/10 이후",
+  rows:[
+    ["댓글","네이버 닉네임으로 '정답은 국내입니다' 등록"],
+    ["폼","네이버폼 제출(댓글·닉네임 캡처 첨부) → '답변이 제출되었습니다'"],
+    ["경쟁","댓글 3,600개 이상"],
+    ["비용","0원"]
+  ],
+  notes:["댓글 작성 후 캡처를 폼에 첨부하는 2단계 방식입니다."],
+  links:[["블로그 게시물","https://blog.naver.com/kiwoomammkt/224447417624"]],
+  src:"내부 기록"
+},
+{
+  id:"g11", cat:"giveaway", st:"발표대기", n:1,
+  t:"NH-Amundi자산운용 「청년에게 한 줄」 유튜브 댓글",
+  s:"배달의민족 5천원권 150명",
+  host:"NH-Amundi자산운용", prize:"배민 5천원 (150명)",
+  applied:"2026-11-30 10:32 댓글 + 네이버폼",
+  d:"2026-12-11", dl:"발표 12/11 블로그",
+  rows:[
+    ["참여","유튜브 구독 + 댓글 + 구독·댓글 인증샷 2장을 네이버폼에 제출"],
+    ["변경","원래 미구독 상태여서 이번에 구독했습니다(당첨 확인까지 유지 필요)"],
+    ["비용","0원"]
+  ],
+  notes:["구독 채널이 새로 늘었습니다 — NH-Amundi자산운용."],
+  links:[["영상","https://www.youtube.com/watch?v=P6sjpvJ2KPQ"]],
+  src:"내부 기록"
+},
+{
+  id:"g12", cat:"giveaway", st:"발표대기", n:1,
+  t:"삼성스토어 「부케에 담아 전하는 마음」",
+  s:"메가커피 200명 · 댓글 + 네이버폼 제출",
+  host:"삼성스토어", prize:"메가커피 (200명)",
+  applied:"2026-11-30 10:35 댓글 + 폼",
+  d:"2026-12-31", dl:"12/24 이후 개별 연락",
+  rows:[
+    ["참여","인스타 계정 댓글 + 프로필 링크 → 네이버폼 제출"],
+    ["폼 선택 항목","광고성 정보 수신은 미동의로 응모(참여에 불이익 없음 안내)"],
+    ["비용","0원"]
+  ],
+  notes:["광고성 수신 동의는 사용자에게 귀속되는 일이라 임의로 동의하지 않았습니다."],
+  links:[["이벤트 게시물","https://www.instagram.com/p/DfZF9GNCW1Y/"]],
+  src:"내부 기록"
+},
+{
+  id:"g13", cat:"giveaway", st:"발표대기", n:1,
+  t:"부산 영도구 구정 SNS 만족도 조사",
+  s:"배달의민족 2만원 20명 + 네이버포인트 3만원 2명",
+  host:"부산광역시 영도구", prize:"배민 2만 20명 / N페이 3만 2명",
+  applied:"2026-11-30 10:38 댓글 + 설문",
+  d:"2026-12-04", dl:"발표 12/4",
+  rows:[
+    ["참여","하이라이트 설문(2분) + 게시물 응원 댓글"],
+    ["설문","2가지 선택 필수 문항 3개는 사실 항목 + 추정 1개로 응답(이미 제출, 수정 불가)"],
+    ["비용","0원"]
+  ],
+  notes:["설문 Q2·Q4·Q5가 각각 2개 선택 필수여서 두 번째 항목을 추정으로 골랐습니다. 다음부터는 이런 문항을 미리 알려드립니다."],
+  links:[["이벤트 게시물","https://www.instagram.com/yeongdogood/p/DgD9CboATmL/"]],
+  src:"내부 기록"
+},
+{
+  id:"g14", cat:"giveaway", st:"발표대기", n:1,
+  t:"신용회복위원회 × Daum 「빚으로 답답할 때 1375」 이벤트01",
+  s:"BHC 골드킹콤보 세트 10명 + 컴포즈커피 5천원 150명",
+  host:"신용회복위원회 × Daum", prize:"BHC 세트 10명 / 컴포즈 150명",
+  applied:"2026-11-30 18:24 참여",
+  d:"2026-12-04", dl:"발표 12/4 11:00",
+  rows:[
+    ["참여","캠페인 페이지에서 퀴즈(전화 한 통으로 받는 도움 5가지) 후 이름·연락처 입력"],
+    ["확인","'이벤트 참여 완료되었습니다!' + 참여 카운터 57,087→57,092"],
+    ["비용","0원 (회원가입 없음)"],
+    ["개인정보","보유기간 2026-12-31까지"]
+  ],
+  notes:["당첨 확인은 공익캠페인 페이지 게시로 이뤄집니다."],
+  links:[["캠페인 페이지","https://campaign.daum-kg.net/healing1375/"]],
+  src:"내부 기록"
+},
+{
+  id:"g15", cat:"giveaway", st:"발표대기", n:1,
+  t:"같은 캠페인 이벤트03 — 「불 났을 땐 119, 빚엔 1375」",
+  s:"BBQ 황금올리브+갈비튀김+콜라 세트 10명 + 투썸 아메리카노 150명",
+  host:"신용회복위원회 × Daum", prize:"BBQ 세트 10명 / 투썸 150명",
+  applied:"2026-11-30 18:30 참여",
+  d:"2026-12-04", dl:"발표 12/4 11:00",
+  rows:[["참여","키패드 1·3·7·5 입력(4단계) → 이벤트 참여하기 → 이름·연락처"],["비용","0원"]],
+  notes:["이벤트02는 드래그 방식이라 대행이 안 됐고, 사용자가 19:09에 직접 참여를 마쳤습니다(아래 이벤트02 항목 참고)."],
+  links:[["캠페인 페이지","https://campaign.daum-kg.net/healing1375/"]],
+  src:"내부 기록"
+},
+{
+  id:"g15b", cat:"giveaway", st:"발표대기", n:1,
+  t:"같은 캠페인 이벤트02 — 「빚으로 답답할 때 1375」 (드래그 미션)",
+  s:"배달의민족 3만원권 10명 + 이디야 아메리카노 150명",
+  host:"신용회복위원회 × Daum", prize:"배민 3만 10명 / 이디야 150명",
+  applied:"2026-11-30 19:09 직접 참여",
+  d:"2026-12-04", dl:"발표 12/4 11:00",
+  rows:[
+    ["참여","제목 카드 4장을 가운데 신용회복위원회 폴더로 끌어다 놓기 → 확인 4번 (19:09 폰에서 직접 완료)"],
+    ["비용","0원"]
+  ],
+  notes:["카드가 역할 없는 배경 div라 웹 자동화로는 잡히지 않아 대행이 막혔고, 사용자가 직접 마무리했습니다. 발표는 캠페인 페이지 게시로 확인합니다."],
+  links:[["캠페인 페이지","https://campaign.daum-kg.net/healing1375/"]],
+  src:"내부 기록"
+},
+{
+  id:"g16", cat:"giveaway", st:"발표대기", n:1,
+  t:"보건복지부 「긍정양육 자가진단」 두 번째 이야기",
+  s:"베베쿡 배도라지 전원 + CJ 5만원·커피 200명",
+  host:"보건복지부", prize:"배도라지 전원 + CJ 5만·커피 200명",
+  applied:"2026-11-30 18:33 제출",
+  d:"2026-12-04", dl:"발표 12/4 (기프티콘 12/2~3)",
+  rows:[
+    ["참여","폼 확인 결과 부모·보호자 한정 문구 없음 → 성함·연락처·베베쿡 수령 '예'·배송지 제출"],
+    ["비용","0원"],
+    ["발표","12/4, 기프티콘은 12/2~3 발송"]
+  ],
+  notes:["배송지가 필요한 이벤트라 등록된 기본 배송지로 응모했습니다."],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"g17", cat:"giveaway", st:"발표대기", n:1,
+  t:"문화체육관광부 정책주간지 K-공감 블로그 이웃 이벤트",
+  s:"편의점 5천원권 80명",
+  host:"문화체육관광부 K-공감", prize:"편의점 5천원 (80명)",
+  applied:"2026-11-30 18:40 제출",
+  d:"2026-12-02", dl:"발표 12/2 개별 연락",
+  rows:[["참여","네이버 블로그 mcst_pr 이웃추가 → 완료 캡처 첨부 + 폼 제출"],["비용","0원"]],
+  notes:["블로그에 이웃이 하나 늘었습니다(mcst_pr)."],
+  links:[["K-공감 블로그","https://blog.naver.com/mcst_pr"]],
+  src:"내부 기록"
+},
+{
+  id:"g18", cat:"giveaway", st:"발표대기", n:1,
+  t:"강원권 미세먼지연구·관리센터 제8차 계절관리제 OX 퀴즈",
+  s:"커피 100명 · 대상 '국민 누구나' 확인",
+  host:"강원권 미세먼지연구·관리센터", prize:"커피 (100명)",
+  applied:"2026-11-30 18:44 제출",
+  d:"2026-12-04", dl:"발표 12/4",
+  rows:[["정답","Q5 O / Q6 X / Q7 O"],["참여","만족도·재참여 4점 → 제출"],["비용","0원"]],
+  notes:["강원 지역 한정이 아니라 전국 참여 가능함을 원문에서 확인했습니다."],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"g19", cat:"giveaway", st:"발표대기", n:1,
+  t:"강남구여성능력개발센터 「STOP: 폭력의 흔적을 찾아라」 추리게임",
+  s:"햄버거 세트 130명",
+  host:"강남구여성능력개발센터", prize:"햄버거 세트 (130명)",
+  applied:"2026-11-30 18:50 참여",
+  d:"2026-12-07", dl:"발표 12/7",
+  rows:[["참여","사건 5건 정답(3·4·3·2·2) → '위험 신호를 발견했습니다'(5/5) → 소감·거주지·연락처"],["비용","0원"]],
+  notes:[],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"g20", cat:"giveaway", st:"발표대기", n:1,
+  t:"한국관광공사 야간관광 테마관(밤밤곡곡) 운영 만족도",
+  s:"올리브영 3만원 + 네이버페이 5천원 = 총 103명",
+  host:"한국관광공사", prize:"올리브영 3만 / N페이 5천 (103명)",
+  applied:"2026-11-30 18:53 제출",
+  d:"2026-12-11", dl:"발표 12/11",
+  rows:[
+    ["참여","테마관(korean.visitkorea.or.kr 밤밤곡곡)을 직접 열어 본 뒤 응답"],
+    ["마감","12/8 23:30"],
+    ["비용","0원"]
+  ],
+  notes:["마감이 12/8이라 다른 응모보다 여유가 있습니다."],
+  links:[["대한민국 구석구석","https://korean.visitkorea.or.kr"]],
+  src:"내부 기록"
+},
+{
+  id:"g21", cat:"giveaway", st:"발표대기", n:1,
+  t:"성평등가족부 레드플래그 체크 이벤트",
+  s:"BHC 후라이드+콜라 100명",
+  host:"성평등가족부", prize:"BHC 후라이드 (100명)",
+  applied:"2026-11-30 18:55 제출",
+  d:"2026-12-11", dl:"발표 12/11",
+  rows:[["참여","테스트 10문항 완료 → 결과 카드 캡처 → 폼 제출"],["결과","GREEN FLAG · 위험 신호 감지 마스터(놓친 신호 0개)"],["비용","0원"]],
+  notes:[],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"g22", cat:"giveaway", st:"발표대기", n:1,
+  t:"제주개발공사 삼다소담 웹진 73호 구독 이벤트",
+  s:"네이버페이 최대 5만원",
+  host:"제주특별자치도개발공사", prize:"N페이 최대 5만원",
+  applied:"2026-11-30 18:57 구독 + 폼",
+  d:"2026-12-18", dl:"74호 웹진 공지·개별 통보",
+  rows:[
+    ["참여","webzine.jpdc.co.kr 구독 신청(개인 이메일) → 구글폼 제출"],
+    ["변경","월간 뉴스레터 구독이 실제로 등록됐습니다 — 해지는 웹진에서 가능"],
+    ["비용","0원"]
+  ],
+  notes:["당첨 여부가 웹진 공지와 개별 통보로만 오는 방식입니다."],
+  links:[["삼다소담 웹진","https://webzine.jpdc.co.kr"]],
+  src:"내부 기록"
+},
+{
+  id:"g23", cat:"giveaway", st:"발표대기", n:1,
+  t:"국가데이터처 웹드라마 〈데이터 있어요?〉 1화 시청소감",
+  s:"네이버페이 10만·치킨·커피 · 구독+알림 전체+댓글",
+  host:"대한민국 국가데이터처", prize:"N페이 10만·치킨·커피",
+  applied:"2026-11-30 18:57 댓글",
+  d:"2026-12-04", dl:"발표 12/4",
+  rows:[
+    ["참여","@MODS_korea 구독 + 알림 전체 + 시청 후 댓글(승인 문구)"],
+    ["시청","1화는 정상 시청, 2·3화는 40~45초만 재생(시청 인증 요구 없음)"],
+    ["댓글","https://www.youtube.com/watch?v=0fVc8hEcm7o"],
+    ["비용","0원"]
+  ],
+  notes:["2·3화를 끝까지 보길 원하시면 이어서 보시면 됩니다(요건은 아님)."],
+  links:[["영상","https://www.youtube.com/watch?v=0fVc8hEcm7o"]],
+  src:"내부 기록"
+},
+{
+  id:"g24", cat:"giveaway", st:"발표대기", n:1,
+  t:"국가데이터처 의학 속 데이터 퀴즈",
+  s:"네이버페이 5천원 40명 · 발표일이 원문에 없음",
+  host:"대한민국 국가데이터처", prize:"N페이 5천원 (40명)",
+  applied:"2026-11-30 19:02 좋아요 + 댓글",
+  d:"2026-12-09", dl:"발표일 미표기(12/9 확인)",
+  rows:[
+    ["정답","사망원인통계 (영상 04:53 구간 실제 재생으로 확인)"],
+    ["참여","좋아요(505→506) + 정답·소감 댓글"],
+    ["마감","12/2"],
+    ["발표","원문에 표기 없음 → 커뮤니티 공지 확인 필요"]
+  ],
+  notes:["당첨 발표일을 알 수 없어 12/9 확인 목록에 넣었습니다."],
+  links:[["영상","https://www.youtube.com/watch?v=vLcXqdzwsA4"]],
+  src:"내부 기록"
+},
+{
+  id:"g25", cat:"giveaway", st:"발표대기", n:1,
+  t:"인사처TV × 해양경찰청 「Hell기 타고 왔습니다」",
+  s:"배달의민족 5만·네이버페이 1만 · 구독+좋아요+댓글+메일+폼",
+  host:"인사혁신처 인사처TV × 해양경찰청", prize:"배민 5만·N페이 1만",
+  applied:"2026-11-30 19:10 댓글·메일·폼",
+  d:"2026-12-10", dl:"발표 12/10 커뮤니티",
+  rows:[
+    ["참여","인사처TV 구독 + 영상 좋아요 + 댓글 + 인증 메일 + 구글폼"],
+    ["메일","19:08 발송, Gmail SENT 확인(첨부 2장)"],
+    ["비용","0원"]
+  ],
+  notes:["폼과 메일로 이중 제출해 집계 누락 위험을 줄였습니다."],
+  links:[["영상","https://www.youtube.com/watch?v=iElilM5yGqE"]],
+  src:"내부 기록"
+},
+{
+  id:"g26", cat:"giveaway", st:"발표대기", n:1,
+  t:"동행복권 645 Day 퀴즈 ON! 골든벨 댓글 이벤트",
+  s:"1등 배민 3만 5명 · 2등 투썸 2만 40명 · 3등 GS25 7천 600명",
+  host:"동행복권 (유튜브 「알아볼권리」)", prize:"배민 3만·투썸 2만·GS25 7천 (645명)",
+  applied:"2026-11-28 15:30 라이브 참여",
+  d:"2026-12-03", dl:"발표 12/3 (12/4 14:00 확인)",
+  rows:[
+    ["참여","라이브 채팅으로 퀴즈 3문제 정답 참여"],
+    ["발표","방송 공지 기준 12/3 · 12/4 14:00 회차에서 확인"],
+    ["추가","12/8 블로그 공지도 함께 확인"]
+  ],
+  notes:["정답·캡처 폼(인증샷 이벤트)은 별도 건으로 12/7 발표입니다."],
+  links:[["동행복권 블로그","https://blog.naver.com/donghanglottery1004"]],
+  src:"내부 기록"
+},
+{
+  id:"g27", cat:"giveaway", st:"발표대기", n:1,
+  t:"동행복권 645 Day 인증샷 이벤트",
+  s:"네이버페이 포인트 1만원 20명",
+  host:"동행복권", prize:"N페이 1만원 (20명)",
+  applied:"2026-11-28 골든벨 퀴즈 정답 캡처 제출",
+  d:"2026-12-07", dl:"발표 12/7",
+  rows:[["참여","퀴즈 1·9·12번 정답 해설 장면 캡처 → 네이버폼 제출(0원)"],["발표","12/7 동행복권 블로그(미게시 시 12/8 재확인)"]],
+  notes:[],
+  links:[["동행복권 블로그","https://blog.naver.com/donghanglottery1004"]],
+  src:"내부 기록"
+},
+{
+  id:"g28", cat:"giveaway", st:"발표대기", n:1,
+  t:"경상남도교육청 온라인 소식지 구독 이벤트",
+  s:"네이버페이 1만원권 300명 · 발표는 이름·휴대폰 뒷자리 형식",
+  host:"경상남도교육청", prize:"N페이 1만원 (300명)",
+  applied:"2026-11-29 09:33 제출",
+  d:"2026-12-02", dl:"발표 12/2 14:00",
+  rows:[
+    ["참여","누리집 메일링 신청 + 구글폼 제출"],
+    ["발표","12/2(수) 14:00 경남교육청 공식 블로그, 성함+휴대폰 뒷자리"],
+    ["변경","소식지 구독이 실제로 등록돼 메일이 계속 옵니다"]
+  ],
+  notes:["원치 않으시면 누리집에서 구독 해지가 필요합니다."],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"g29", cat:"giveaway", st:"발표대기", n:1,
+  t:"당진시 '당진잇슈' 팔로우 인증",
+  s:"메가커피 세트 200명",
+  host:"당진시", prize:"메가커피 세트 (200명)",
+  applied:"2026-11-29 09:26 제출",
+  d:"2026-12-02", dl:"발표 12/2",
+  rows:[["참여","@dangjin_issue 팔로우 → 팔로잉 캡처를 폼에 첨부"],["비용","0원"]],
+  notes:[],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"g30", cat:"giveaway", st:"발표대기", n:1,
+  t:"대한민국 인도적 지원 SNS 만족도 조사",
+  s:"성실응답 10명 N페이 1만 + 100명 컴포즈 라떼 = 110명",
+  host:"From The Korean People · KOICA", prize:"N페이 1만 10명 / 컴포즈 100명",
+  applied:"2026-11-29 09:33 제출",
+  d:"2026-12-04", dl:"발표 12/4 (인스타 카드뉴스)",
+  rows:[
+    ["참여","@fromthekoreanpeople 팔로우 + 4페이지 설문 + 주관식 개선의견"],
+    ["주의","원문 STEP1은 인스타·유튜브 둘 다 구독인데 유튜브 구독은 하지 않음"],
+    ["비용","0원"]
+  ],
+  notes:["조건이 절반만 충족된 상태입니다. 필요하시면 유튜브 채널 구독을 추가로 해두겠습니다."],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"g31", cat:"giveaway", st:"발표대기", n:1,
+  t:"한국환경산업기술원 환경보건포털 만족도 조사",
+  s:"BHC 뿌링클+콜라 1.25L 100명",
+  host:"한국환경산업기술원", prize:"BHC 뿌링클 (100명)",
+  applied:"2026-11-29 09:21 제출",
+  d:"2026-12-03", dl:"발표 12/3",
+  rows:[["참여","설문 47문항 + 개인정보 2건 동의"],["비용","0원"],["발표","12/3, 휴대폰 번호로 기프티콘 발송"]],
+  notes:[],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"g32", cat:"giveaway", st:"발표대기", n:1,
+  t:"KCA 미디어 이슈&트렌드 76호 퀴즈",
+  s:"메가MGC커피 아메리카노 100명 · 발표는 77호 웹진",
+  host:"한국방송통신전파진흥원(KCA)", prize:"메가커피 (100명)",
+  applied:"2026-11-29 09:22 제출",
+  d:"2026-12-07", dl:"77호 웹진 게재",
+  rows:[["정답","버티컬 (76호 이슈리포트 2-1절 제목에서 확인)"],["참여","네이버폼 제출"],["비용","0원"]],
+  notes:["웹진 게재 시점이라 12/7 회차에서 확인합니다."],
+  links:[["KCA 미디어 이슈&트렌드","https://www.kca.kr/Media_Issue_Trend/vol76/report_02.html"]],
+  src:"내부 기록"
+},
+{
+  id:"g33", cat:"giveaway", st:"발표대기", n:1,
+  t:"한국에너지정보문화재단 「숨은 에너지 별을 찾아라」",
+  s:"주간 103명 — N페이 5만 1명 · 교촌 허니콤보 2명 · 메가커피 100명",
+  host:"한국에너지정보문화재단", prize:"N페이 5만 / 교촌 / 메가커피",
+  applied:"2026-11-29 09:24 제출",
+  d:"2026-12-07", dl:"매주 월요일 추첨",
+  rows:[["참여","사이트 스크립트에 있던 응모 폼 링크로 제출(휴대폰 번호만)"],["제한","주 1회 응모 제한 — 이번 주 1회로 마감"],["비용","0원"]],
+  notes:["매주 월요일 추첨이라 12/7 회차에 확인합니다."],
+  links:[["한국에너지정보문화재단","https://www.keei.re.kr"]],
+  src:"내부 기록"
+},
+{
+  id:"g34", cat:"giveaway", st:"발표대기", n:1,
+  t:"안산시 시정소식지 「안산톡톡」 11월호 만족도",
+  s:"모바일 상품권 1만원 200명 · 발표일 폼에 없음",
+  host:"안산시", prize:"모바일 1만원 (200명)",
+  applied:"2026-11-29 09:19 제출",
+  d:"2026-12-07", dl:"발표 미표기(12/7 확인)",
+  rows:[["참여","18문항 + 성명·연락처·주소·성별·연령"],["비용","0원"]],
+  notes:["폼에 발표일이 없어 12/7 회차에 확인 목록으로 넣었습니다."],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"g35", cat:"giveaway", st:"발표대기", n:1,
+  t:"한국노인인력개발원 공식 SNS 이용자 만족도",
+  s:"아이스 아메리카노 200명 · 발표일 미표기",
+  host:"한국노인인력개발원", prize:"아이스 아메리카노 (200명)",
+  applied:"2026-11-29 09:28 제출",
+  d:"2026-12-07", dl:"발표 미표기(12/7 확인)",
+  rows:[["참여","@kordi_kr 팔로우 + 5페이지 설문(18문항)"],["비용","0원"]],
+  notes:[],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"g36", cat:"giveaway", st:"발표대기", n:1,
+  t:"한-아세안센터 응원 댓글 이벤트",
+  s:"아마존 $10 100명 + 네이버페이 1만 100명",
+  host:"한-아세안센터", prize:"아마존 $10 100명 / N페이 1만 100명",
+  applied:"2026-11-29 10:19 팔로우·좋아요·댓글",
+  d:"2026-12-07", dl:"발표일 미표기(12/7 확인)",
+  rows:[["참여","@asean_korea_centre 팔로우 + 좋아요 + 댓글(승인 문구, 태그 없음)"],["비용","0원"]],
+  notes:["원문에 당첨자 발표일 표기가 없습니다."],
+  links:[["게시물","https://www.instagram.com/asean_korea_centre/p/Df4KE8iSr97/"]],
+  src:"내부 기록"
+},
+{
+  id:"g37", cat:"giveaway", st:"발표대기", n:1,
+  t:"대한민국과일산업대전 기대평 댓글",
+  s:"음료권 100명 · 발표일 미표기",
+  host:"대한민국과일산업대전", prize:"음료권 (100명)",
+  applied:"2026-11-29 10:27 팔로우·좋아요·댓글",
+  d:"2026-12-07", dl:"발표일 미표기(12/7 확인)",
+  rows:[["참여","@k_fruit_festival.official 팔로우 + 좋아요 + 댓글(승인 문구)"],["비용","0원"]],
+  notes:[],
+  links:[["게시물","https://www.instagram.com/k_fruit_festival.official/p/Dfg7XP1lFAD/"]],
+  src:"내부 기록"
+},
+
+/* ---------------- 💰 적립·수익화 ---------------- */
+{
+  id:"m1", cat:"money", st:"자동실행", n:1,
+  t:"네이버페이 포인트 — 현재 3,299원 (오늘 +31원)",
+  s:"퀴즈 4원 · 증권소식 10원 · 연금 2원 · 쇼핑라이브 15원",
+  host:"네이버페이", prize:"잔액 3,299원",
+  applied:"2026-11-30 21:11~21:29",
+  d:"2026-11-30", dl:"오늘 적립 완료",
+  rows:[
+    ["잔액","시작 3,268원 → 종료 3,299원 (+31원)"],
+    ["퀴즈","일본 QR 스탬프 챌린지 최대 적립금액 → 11만원 (+4원)"],
+    ["즉시적립","증권소식 5건 ×2원 + 키움 연금 1건 2원"],
+    ["쇼핑라이브","실시간 1건 + 다시보기 10건 (+15원)"],
+    ["이미 소진","클릭 적립 15원×15건 · 스토어 미션 1원×20건 (08:35 실행)"],
+    ["다음 실행","매일 08:30 (예약 루틴)"]
+  ],
+  notes:[
+    "럭키볼·출석체크는 네이버페이 앱 전용이라 웹에서 대신 받을 수 없습니다.",
+    "클릭 15원 15건·스토어 미션(1원씩) 20건은 08:35 실행분에서 이미 전부 참여 완료(오늘 소진)됐습니다."
+  ],
+  links:[["네이버페이 클릭 적립","https://point.pay.naver.com/pc/main?category=quickreward"]],
+  src:"내부 기록"
+},
+{
+  id:"m2", cat:"money", st:"확인필요", n:1,
+  t:"네이버페이 리뷰 적립 1,300원 — 승인만 남음",
+  s:"구매확정 5건: 육회 350 · 챠오 캔 150(+선착순 100) · 츄르크런키 150 · 힐스 150 · 비오페르민 500",
+  host:"네이버페이 리뷰", prize:"최대 1,300원 (+선착순 100원)",
+  applied:"구매확정 완료 상태",
+  d:"2026-12-01", dl:"결제·리뷰 즉시 적립",
+  rows:[
+    ["육회 설도 1kg","20,400원 구매 → +350원"],
+    ["이나바 챠오 풍미가득 캔","16,200원 → +150원 (+선착순 최대 +100원)"],
+    ["챠오 츄르 크런키","9,000원 → +150원"],
+    ["힐스 어덜트 7+ 인도어 1.6kg","35,390원 한달리뷰 → +150원"],
+    ["신 비오페르민S","24,900원 한달리뷰 → +500원"]
+  ],
+  notes:[
+    "리뷰는 공개 게시물이라 문구를 먼저 보여드리고 승인 후 작성합니다.",
+    "원하시면 초안 5건을 오늘 밤에 준비해 두겠습니다."
+  ],
+  links:[["네이버페이 포인트","https://point.pay.naver.com/pc/main"]],
+  src:"내부 기록"
+},
+{
+  id:"m3", cat:"money", st:"확인필요", n:1,
+  t:"브랜드뽑기 — 올리브영 5,110원 적립권 (조건: 6만원 결제)",
+  s:"12/1 14:00까지 올리브영 온라인 결제 시 5,110원 적립 (3만원↑ 2,770 · 1만원↑ 2,130)",
+  host:"네이버페이 브랜드뽑기", prize:"5,110원 적립(구매 조건)",
+  applied:"2026-11-30 뽑기 참여",
+  d:"2026-12-01", dl:"12/1 14:00까지",
+  rows:[
+    ["조건","올리브영 온라인 6만원 이상 결제"],
+    ["혜택","5,110원 적립 (3만원↑ 2,770 / 1만원↑ 2,130)"],
+    ["비용","결제가 발생하므로 진행하지 않았습니다"]
+  ],
+  notes:["사실상 구매가 전제라 임의로 결제하지 않았습니다. 6만원어치 살 것이 있으면 쓰면 이득입니다."],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"m4", cat:"money", st:"발표대기", n:20,
+  t:"미리캔버스 디자인허브 — 20건 심사 중",
+  s:"3D 클레이 5건 + 직장인·포즈·배경 8건 + 설날·카드뉴스·유치원 7건 (20/20 제출)",
+  host:"미리캔버스 디자인허브", prize:"요소 판매 수익",
+  applied:"2026-11-28 08:59 제출",
+  d:"2026-12-03", dl:"1차 12/3 15:00 · 2차 12/8 15:00",
+  rows:[
+    ["제출","20/20건 · 프리미엄(유료) · 생성형 AI 체크"],
+    ["심사 확인","12/3 15:00 · 12/8 15:00 (예약 루틴)"],
+    ["정산","매월 25일, 누적 10만원 이상 (세금 양식·계좌 미입력)"],
+    ["전략","같은 그림체 6건 이상 승인 시 컬렉션 구성"]
+  ],
+  notes:["심사는 영업일 최대 15일까지 걸릴 수 있습니다. 결과가 나오면 승인·수정·거부 사유를 정리해 알려드립니다."],
+  links:[["디자인허브 심사 대기","https://designhub.miricanvas.com/ko/element/waiting"]],
+  src:"내부 기록"
+},
+{
+  id:"m5", cat:"money", st:"확인필요", n:3,
+  t:"OGQ 스티커 — 1탄 심사 제출, 2·3탄 제작 완료",
+  s:"1탄 「얌이와 쿠키의 솔직한 하루」 24종 + 2탄 블로거 리뷰 + 3탄 공정위 문구·구분선",
+  host:"네이버 OGQ 크리에이터", prize:"스티커 판매 수익",
+  applied:"1탄 11/28 제출",
+  d:"2026-12-03", dl:"업로드 여부 확인 필요",
+  rows:[
+    ["1탄","26장(740×640 스티커 24 + 240×240 메인 + 96×74 탭) 심사 제출 · 최대 15영업일"],
+    ["2탄","블로거 리뷰·내돈내산 24종 제작 완료(zip·제출안내 준비)"],
+    ["3탄","공정위 문구·구분선 24종 제작 완료"],
+    ["정산","1만원부터 매월 15일 계좌 정산 · AI 단독 20% / AI 활용 30%"]
+  ],
+  notes:[
+    "2·3탄은 산출물과 제출 안내까지 준비된 상태입니다. 등록까지 진행할지 알려주시면 이어서 올리겠습니다.",
+    "정산 계좌 등록이 아직 남아 있습니다."
+  ],
+  links:[["OGQ 크리에이터 스튜디오","https://creators.ogq.me/"]],
+  src:"내부 기록"
+},
+{
+  id:"m6", cat:"money", st:"확인필요", n:1,
+  t:"쿠팡 파트너스 — 로그인 카드 대기",
+  s:"가입·연동 상태를 확인하려면 로그인이 필요합니다",
+  host:"쿠팡 파트너스", prize:"제휴 수익",
+  applied:"11/29 로그인 카드 전송",
+  d:"2026-12-01", dl:"답 대기",
+  rows:[
+    ["상태","11/29 로그인 카드 전송 후 답 대기"],
+    ["다음","로그인되면 계정·채널 상태와 시작 가능한 상품을 확인"]
+  ],
+  notes:["파트너스 가입 이력이 있는지부터 확인해야 합니다."],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"m7", cat:"money", st:"확인필요", n:1,
+  t:"쿠키 테스트 쇼츠 — 업로드 위치 결정 대기",
+  s:"15.4초 9:16 쇼츠 · 유튜브·인스타 중 어디에 올릴지",
+  host:"얌이·쿠키 SNS", prize:"콘텐츠·채널 성장",
+  applied:"2026-11-23 제작 완료",
+  d:"2026-12-03", dl:"Explore 제안 만료 12/3",
+  rows:[
+    ["영상","제작 완료된 쇼츠 파일 (15.4초, 9:16, 한국어 TTS·자막)"],
+    ["대기","업로드 플랫폼·공개 범위·시각 답 대기"],
+    ["제안","Explore 2순위 '바로 올려 드리겠습니다' (만료 12/3)"]
+  ],
+  notes:["공개 게시물이라 문구·공개 범위를 정해 주시면 바로 올리겠습니다."],
+  links:[],
+  src:"내부 기록"
+},
+
+/* ---------------- ⏰ 매일·예약 루틴 ---------------- */
+{
+  id:"r1", cat:"routine", st:"자동실행", n:0,
+  t:"☀️ 아침 브리핑",
+  s:"매일 05:03 · 밤새 메일·오늘 일정·발표 예정·날씨를 한 번에",
+  host:"예약 작업 아침 브리핑", prize:"—",
+  applied:"매일", d:"2026-12-01", dl:"매일 05:03",
+  rows:[
+    ["주기","매일 05:03 (flexible)"],
+    ["내용","밤새 온 메일 전수, 오늘 일정, 당일 발표 예정 건과 확인 시각, 날씨·미세먼지"],
+    ["다음","12/1(월) 05:03"]
+  ],
+  notes:["오늘 브리핑에서 업비트 BLUR 종료(15:00)와 KrisFlyer 마일 소멸(오늘)을 먼저 알렸습니다."],
+  links:[], src:"내부 기록"
+},
+{
+  id:"r2", cat:"routine", st:"자동실행", n:0,
+  t:"🪙 네이버페이 매일 클릭 적립",
+  s:"매일 08:30 · 클릭 적립·즉시적립·스토어 미션·쇼핑라이브",
+  host:"예약 작업 네이버페이 적립", prize:"하루 20~31원",
+  applied:"매일", d:"2026-12-01", dl:"매일 08:30",
+  rows:[
+    ["주기","매일 08:30"],
+    ["범위","클릭 적립 · 증권소식/연금 즉시적립 · 스토어 미션(3초 체류 1원, 20건) · 쇼핑라이브"],
+    ["금지","알림 동의 필수 항목, 금융상품 가입·조회, 유료 결제"],
+    ["최근","11/24 +32 · 11/25 +26 · 11/26 +27 · 11/27 +20 · 11/28 +22 · 11/30 +31원"]
+  ],
+  notes:["적립 가능한 항목이 0건이면 조용히 넘어갑니다."],
+  links:[], src:"내부 기록"
+},
+{
+  id:"r3", cat:"routine", st:"자동실행", n:0,
+  t:"🎁 매일 아침 경품·공공설문 탐색",
+  s:"매일 09:00 · 핫딜헌터·해봄정거장·이벤트하우스·리워드랭크·네이버 무료체험·무신사",
+  host:"예약 작업 경품 탐색", prize:"—",
+  applied:"매일", d:"2026-12-01", dl:"매일 09:00",
+  rows:[
+    ["주기","매일 09:00"],
+    ["원칙","제출 전 승인 · 댓글 문구 사전 승인 · 친구 태그 허락 · 가입 필수 건 제외"],
+    ["오늘","신규 후보 120건 이상 정리, 그중 25건 승인 후 응모"]
+  ],
+  notes:["네이버 무료체험은 사이트 유지보수(6일째), 무신사는 403(5일째)으로 목록 확인이 막혀 있습니다."],
+  links:[], src:"내부 기록"
+},
+{
+  id:"r4", cat:"routine", st:"자동실행", n:0,
+  t:"🎁 쿠팡체험단 초대 메일 감시",
+  s:"2시간마다 · no_reply@coupang.com 체험단 초대 확인",
+  host:"예약 작업 쿠팡 메일 감시", prize:"—",
+  applied:"2시간 간격", d:"2026-12-01", dl:"2시간마다",
+  rows:[["주기","2시간 간격 (check.sh가 새 메일만 감지)"],["동작","진짜 초대 메일이면 즉시 알림 · 마케팅 메일은 조용히 통과"]],
+  notes:[], links:[], src:"내부 기록"
+},
+{
+  id:"r5", cat:"routine", st:"자동실행", n:0,
+  t:"📩 Pelago 고객센터 회신 감시",
+  s:"2시간마다 · 아쿠아리움 마일 결제 오류 티켓(11/19 접수) 회신 확인",
+  host:"예약 작업 Pelago 회신", prize:"—",
+  applied:"2시간 간격", d:"2026-12-01", dl:"2시간마다",
+  rows:[["주기","2시간 간격"],["상태","11/23 상담원 회신 1건 이후 추가 회신 없음"],["연결","KrisFlyer 마일 소멸이 오늘이라 아래 '대기·확인필요' 1번과 함께 보셔야 합니다"]],
+  notes:[], links:[], src:"내부 기록"
+},
+{
+  id:"r6", cat:"routine", st:"자동실행", n:0,
+  t:"📩 아이디어스·글로싸인 탈퇴 회신 감시",
+  s:"2시간마다 · 11/18 발송한 탈퇴·개인정보 삭제 요청 회신 확인",
+  host:"예약 작업 탈퇴 회신", prize:"—",
+  applied:"2시간 간격", d:"2026-12-01", dl:"2시간마다",
+  rows:[["주기","2시간 간격"],["아이디어스","11/24 탈퇴 처리 완료 회신 → 종결"],["글로싸인","미결(휴면 활성화 안내 후 정지)"]],
+  notes:["두 건이 모두 종결되면 이 감시는 정리됩니다."],
+  links:[], src:"내부 기록"
+},
+{
+  id:"r7", cat:"routine", st:"자동실행", n:0,
+  t:"💸 네이버페이 판매취소 환불 추적",
+  s:"1시간마다 · 주문 (18,900원, 11/16 품절 취소) 환불 확인",
+  host:"예약 작업 환불 추적", prize:"환불 18,900원",
+  applied:"1시간 간격", d:"2026-12-01", dl:"1시간마다",
+  rows:[["주기","1시간 간격"],["대상","네이버페이 주문 · 18,900원"],["안내","영업일 3~5일 내 환불 안내였으나 아직 완료 메일 없음"]],
+  notes:[], links:[], src:"내부 기록"
+},
+{
+  id:"r8", cat:"routine", st:"자동실행", n:0,
+  t:"📝 무신사 체험단 후기 챙기기",
+  s:"12/5 10:00 · 12/15 10:00 · 후기 기간 12/4~12/18",
+  host:"예약 작업 무신사 후기", prize:"—",
+  applied:"12/5 · 12/15", d:"2026-12-05", dl:"12/5 · 12/15 10:00",
+  rows:[["1차","12/5 10:00 — 배송 수령·후기 작성 상태 확인"],["2차","12/15 10:00 — 미작성 시 마감(12/18) 리마인드"],["원칙","후기를 임의 작성하지 않고 사진·사용감을 받은 뒤 진행"]],
+  notes:[], links:[], src:"내부 기록"
+},
+{
+  id:"r9", cat:"routine", st:"자동실행", n:0,
+  t:"🎁 공공기관 경품 당첨 발표 확인 (예약 8회)",
+  s:"12/1 11:00 · 12/2 15:00 · 12/4 14:00 · 12/7·12/9·12/11·12/21·12/31 15:00",
+  host:"예약 작업 당첨 확인", prize:"—",
+  applied:"회차별", d:"2026-12-01", dl:"다음 12/1 11:00",
+  rows:[
+    ["회차","12/1 11:00 · 12/2 15:00 · 12/4 14:00 · 12/7 15:00 · 12/9 15:00 · 12/11 15:00 · 12/21 15:00 · 12/31 15:00"],
+    ["방식","공지·명단 원본 대조(이름 · 휴대폰 뒷자리 · 인스타·유튜브 계정)"],
+    ["특이","인스타는 최신 게시물을 직접 열어 확인, 첨부 명단은 원본 파일로 대조"]
+  ],
+  notes:["오늘 14:00·18:30 두 회차는 당첨 0건으로 끝났습니다."],
+  links:[], src:"내부 기록"
+},
+{
+  id:"r10", cat:"routine", st:"자동실행", n:0,
+  t:"🎁 네이버 무료체험 당첨 확인 (예약 3회)",
+  s:"12/2 11:15 · 12/3 18:15 · 12/7 17:15",
+  host:"예약 작업 무료체험 확인", prize:"—",
+  applied:"회차별", d:"2026-12-02", dl:"다음 12/2 11:15",
+  rows:[["회차","12/2 11:15 (3건) · 12/3 18:15 (2건) · 12/7 17:15 (1건)"],["방식","네이버 쿠폰함·알림·해당 게시글 공지/댓글 확인"],["주의","배송비가 붙는 건은 결제 전 확인"]],
+  notes:[], links:[], src:"내부 기록"
+},
+{
+  id:"r11", cat:"routine", st:"자동실행", n:0,
+  t:"🎨 미리캔버스 심사 결과 확인",
+  s:"12/3 15:00 · 12/8 15:00 · 미리캔버스 20건 심사",
+  host:"예약 작업 심사 확인", prize:"—",
+  applied:"12/3 · 12/8", d:"2026-12-03", dl:"12/3 · 12/8 15:00",
+  rows:[["회차","12/3 15:00(변동 없으면 조용히) · 12/8 15:00(최종 현황 보고)"],["확인","디자인허브 심사 대기/수정 요청/거부됨 + 심사 결과 메일"]],
+  notes:[], links:[], src:"내부 기록"
+},
+
+/* ---------------- ⏳ 대기·확인필요 ---------------- */
+{
+  id:"x1", cat:"waiting", st:"확인필요", n:1, urgent:"KrisFlyer 4,027마일이 오늘 23:59 SGT(한국 12/1 00:59)에 소멸합니다. 아직 쓸지 말지 결정 전입니다.",
+  t:"KrisFlyer 4,027마일 — 오늘 자정 소멸 (결정 대기)",
+  s:"Pelago 아쿠아리움 마일 결제가 3회 실패, 상담원 안내 후에도 해결 안 됨",
+  host:"싱가포르항공 KrisFlyer", prize:"4,027마일 사용 여부",
+  applied:"11/18~11/19 3회 시도",
+  d:"2026-11-30", dl:"12/1 00:59 KST 소멸",
+  rows:[
+    ["소멸","2026-11-30 23:59 SGT = 한국시간 12/1 00:59"],
+    ["시도","주문 1건 (11/21 성인 2매, 3,515마일·현금 0원)까지 3회, 모두 'KrisFlyer 마일리지 적립 요청을 처리할 수 없습니다'"],
+    ["상담원","11/23 Pelago Fuzah 회신 — 이메일 일치 확인·회원번호 로그인·시크릿 모드 재시도 안내"],
+    ["대안","해운대 블루라인파크(내국인 예매 확인 필요) · KrisShop TWG 티백"],
+    ["제안","Explore 1순위 (오늘 만료)"]
+  ],
+  notes:[
+    "재시도하려면 싱가포르항공 비밀번호를 직접 넣어야 해서 라이브 화면 인계가 필요합니다(마일·카드 차감은 지금까지 없음).",
+    "그냥 넘기면 4,027마일이 소멸합니다. 3시간 남았습니다."
+  ],
+  links:[["Pelago 아쿠아리움","https://www.pelago.com/ko/activity/pke1y7p87-sea-life-busan-aquarium-tickets-korea-busan/"],["KrisFlyer 문의","mailto:KF_Contact@singaporeair.com.sg"]],
+  src:"내부 기록"
+},
+{
+  id:"x3", cat:"waiting", st:"확인필요", n:1, urgent:"오늘 24:00 마감. 19페이지 28문항에 근무 기관명이 필수라, 지어낼지 말지 판단이 필요합니다.",
+  t:"제주관광빅데이터플랫폼 2차 만족도 — 응답 판단 필요",
+  s:"네이버페이 1만원 100명 · 플랫폼 '사용자' 대상 · 근무 기관명 필수",
+  host:"제주관광빅데이터플랫폼", prize:"N페이 1만원 (100명)",
+  applied:"—",
+  d:"2026-11-30", dl:"오늘 24:00 마감",
+  rows:[
+    ["분량","19페이지 · 28문항"],
+    ["대상","플랫폼 사용자"],
+    ["막힌 이유","6번 문항이 근무 기관(기업)명 필수 — 이용 이력이 없어 전부 지어낸 응답이 됨"],
+    ["필요","'채워도 된다'고 하시면 5분 내 제출 가능"]
+  ],
+  notes:["거짓 응답을 만들지 않는 기준으로 보류했습니다."],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"x4", cat:"waiting", st:"발표대기", n:1,
+  t:"밀양시 퀴즈 이벤트 당첨자 발표 — 아직 미게시",
+  s:"얼음골사과·쌀·대추세트·한천양갱 115명 · 11/30 18시 게시 예정이었음",
+  host:"밀양시", prize:"지역 특산품 (115명)",
+  applied:"11/20 응모",
+  d:"2026-12-01", dl:"12/1 오전 재확인",
+  rows:[
+    ["발표","11/30 18시 이후 누리집 게시 예정"],
+    ["확인","18:30~19:20 새소식 최신 10건·'당첨' 검색 39건·알림창 모두 없음"],
+    ["전례","작년 같은 이벤트는 발표일 다음 날(12/1) 게시"]
+  ],
+  notes:["12/1 11:00 회차에서 재확인합니다."],
+  links:[["밀양시 새소식","https://www.miryang.go.kr/web/bbs/selectNoticeList.do?mnNo=20901000000"]],
+  src:"내부 기록"
+},
+{
+  id:"x5", cat:"waiting", st:"확인필요", n:1,
+  t:"몽실몽실 먼치킨꽁이 2027 캘린더 랜덤 15명 — 확정 불가",
+  s:"당첨 명단이 추첨 영상에만 공개돼 확인이 안 됩니다",
+  host:"몽실몽실 먼치킨꽁이 (유튜브)", prize:"2027 꽁이 캘린더 (15명)",
+  applied:"11/20 댓글",
+  d:"2026-12-01", dl:"영상 확인·문의 필요",
+  rows:[
+    ["베스트 댓글 5명","발표됨 — 해당 없음"],
+    ["랜덤 15명","6:33 추첨 영상에서 한 명씩 공개, 글로는 미공개"],
+    ["확인","3:16 장면에 일부 응모 핸들만 노출"]
+  ],
+  notes:["당첨자는 이벤트 전용 이메일로 배송 정보를 내는 방식이라, 메일함에 안내가 오면 확인할 수 있습니다."],
+  links:[["추첨 영상","https://www.youtube.com/watch?v=z7SkRXhD_rA"]],
+  src:"내부 기록"
+},
+{
+  id:"x6", cat:"waiting", st:"확인필요", n:1,
+  t:"글로싸인 탈퇴 — 아직 미결",
+  s:"11/19 직접 탈퇴 안내·휴면 활성화 인증메일 이후 진행이 멈춰 있습니다",
+  host:"글로싸인", prize:"—",
+  applied:"11/18 22:29 요청",
+  d:"2026-12-01", dl:"진행 여부 결정",
+  rows:[
+    ["아이디어스","11/24 탈퇴·개인정보 삭제 완료 회신 → 종결"],
+    ["글로싸인","탈퇴 안내 메일 후 휴면 활성화 인증 단계에서 정지"],
+    ["할 일","로그인 탈퇴를 진행할지 결정(보안 로그인 카드 필요)"]
+  ],
+  notes:["11/30 만료 Explore 제안도 이 건입니다."],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"x7", cat:"waiting", st:"확인필요", n:1,
+  t:"카카오 계정 비밀번호 불일치 — 카카오 채널·선물하기 체험단 막힘",
+  s:"카카오 계정 로그인 2회 실패로 보류 중",
+  host:"카카오", prize:"—",
+  applied:"11/27·11/30 시도",
+  d:"2026-12-01", dl:"비밀번호 확인 필요",
+  rows:[
+    ["막힌 일","인천시사회서비스원 카카오 채널 추가 · 카카오톡 선물하기 체험단"],
+    ["시도","등록된 이메일·아이디 모두 '계정 혹은 비밀번호 불일치'"],
+    ["대안","QR 로그인으로 폰에서 승인하면 진행 가능"]
+  ],
+  notes:["비밀번호를 새로 만들지는 않았습니다. 원하시면 QR 로그인 카드를 보내드립니다."],
+  links:[],
+  src:"내부 기록"
+},
+{
+  id:"x8", cat:"waiting", st:"확인필요", n:6,
+  t:"댓글 문구 승인만 받으면 바로 되는 6건",
+  s:"아이센스 · 서울 강동구 · 대성마이맥 · 국가물산업(완료) 등 초안 준비됨",
+  host:"각 주최", prize:"네이버페이·커피·배민 등 소액",
+  applied:"—",
+  d:"2026-12-01", dl:"승인 대기",
+  rows:[
+    ["대기","아이센스(구독정보 공개 필요) · 서울 강동구(리그램) · 대성마이맥(수험생 응원) · NH저축은행 · 근로복지공단 · 김해시"],
+    ["준비","건별 댓글 초안 작성 완료 — 승인하면 그대로 등록"],
+    ["원칙","문구를 먼저 보여드리고 승인 후에만 등록"]
+  ],
+  notes:["대성마이맥은 수험생 대상이라 사용자 지시로 제외했습니다."],
+  links:[], src:"내부 기록"
+},
+{
+  id:"x9", cat:"waiting", st:"확인필요", n:5,
+  t:"친구 태그 이벤트 5건 — 태그할 계정 허락 대기",
+  s:"12/2 한국노인인력개발원 · 12/4 대덕구(배민 1만 150명) · 12/4 국민건강보험공단 · 12/6 부산시 · 12/9 한국산업기술기획평가원",
+  host:"각 주최", prize:"배민 1만·편의점 등",
+  applied:"—",
+  d:"2026-12-02", dl:"태그 계정 확인 필요",
+  rows:[
+    ["지시","11/25 '나한테 무조건 물어봐' · 11/26 '친구태그 하기전 나의 허락 받을것'"],
+    ["대기","태그해도 되는 지인·부계정을 아직 받지 못함"],
+    ["처리","태그 없이 참여할지, 태그 계정을 줄지 정해 주시면 바로 진행"]
+  ],
+  notes:["태그 조건이 있는 이벤트를 임의로 빼지 않고 그대로 두고 있습니다."],
+  links:[], src:"내부 기록"
+},
+{
+  id:"x10", cat:"waiting", st:"확인필요", n:2,
+  t:"네이버 무료체험·무신사 체험단 목록 접속 차단",
+  s:"네이버는 6일째 유지보수 페이지, 무신사는 5일째 403",
+  host:"네이버 쇼핑 · 무신사", prize:"—",
+  applied:"—",
+  d:"2026-12-01", dl:"차단 지속",
+  rows:[
+    ["네이버","shopping.naver.com 전체가 shopv.pstatic.net 유지보수(내부 오류) 페이지 — 개별 상품 페이지로만 확인"],
+    ["무신사","musinsa.com/preuser/main HTTP 403 (Cloudflare) — 홈은 열림"],
+    ["대안","커뮤니티 집계(공짜닷컴·당근 체험단)와 앱 알림으로 대체 확인"]
+  ],
+  notes:["신규 0건이 아니라 '확인 자체가 불가'한 상태입니다."],
+  links:[], src:"내부 기록"
+}
+];
+
+/* 다음 확인 회차 (예약 작업 기준) */
+var ROUNDS = [
+  {d:"2026-11-30", time:"14:00", done:true,  tag:"완료", who:"공공기관 당첨 확인", summary:"당첨 0 / 미당첨 7 / 미게시 16 / 확인 불가 1(무신사 14건). 무신사 1건은 14:16 0원 결제 메일로 당첨."},
+  {d:"2026-11-30", time:"18:30", done:true,  tag:"완료", who:"공공기관 당첨 확인", summary:"당첨 0 / 미당첨 6(산림청 포함) / 미게시 10 / 확인 불가 3. 밀양시는 19:50까지 미게시."},
+  {d:"2026-12-01", time:"11:00", done:false, tag:"예정", who:"당첨 확인 + 11번가", summary:"11번가 11/30 마감 5건 발표(10:00) 확인 · 밀양시 발표 재확인 · 미게시 16건 재확인."},
+  {d:"2026-12-02", time:"11:15", done:false, tag:"예정", who:"네이버 무료체험", summary:"닥터올가·닥터펩티 2건(3건) 발표 확인. 배송비 붙는 건은 결제 전 확인."},
+  {d:"2026-12-02", time:"15:00", done:false, tag:"예정", who:"공공기관 당첨 확인", summary:"19건 — 경남교육청 소식지(14:00)·당진시·중구청·K-공감·경남TV·진도군·피죤·도쿄일렉트론·인천 영상미디어 등 + 11번가 5건."},
+  {d:"2026-12-03", time:"15:00", done:false, tag:"예정", who:"미리캔버스 + 당첨 확인", summary:"미리캔버스 20건 1차 심사 결과 · 11번가 6건 · 연제구 · 환경보건포털 · 동행복권 골든벨."},
+  {d:"2026-12-03", time:"18:15", done:false, tag:"예정", who:"네이버 무료체험", summary:"후르디아(09:00) · 닥터시드(18:00) 2건 확인."},
+  {d:"2026-12-04", time:"14:00", done:false, tag:"예정", who:"공공기관 당첨 확인", summary:"30건 이상 — 1375 3건(11:00)·복지부·국가데이터처 1화·영도구·국가물산업·인도적지원·부천 복사골·금융감독원·11번가 11건 등."},
+  {d:"2026-12-05", time:"10:00", done:false, tag:"예정", who:"무신사 후기", summary:"무신사 체험단 배송 수령·후기 작성 상태 확인 (마감 12/18)."},
+  {d:"2026-12-07", time:"15:00", done:false, tag:"예정", who:"공공기관 당첨 확인", summary:"동행복권 인증샷·구석구석(2,540명)·정독도서관·빛의위원회·가스안전·KCA 77호·국토부 500명·11번가 9건 등."},
+  {d:"2026-12-07", time:"17:15", done:false, tag:"예정", who:"네이버 무료체험", summary:"과일나라 때싹 때필링 발표(17:00) 확인 · 후기 12/15까지."},
+  {d:"2026-12-08", time:"15:00", done:false, tag:"예정", who:"미리캔버스", summary:"미리캔버스 20건 2차(최종) 심사 결과 보고."},
+  {d:"2026-12-09", time:"15:00", done:false, tag:"예정", who:"공공기관 당첨 확인", summary:"전북 초성퀴즈·경기관광·국민연금·정책브리핑·수출 1조 달러·KISDI·의학 퀴즈 등 15건 내외."},
+  {d:"2026-12-11", time:"15:00", done:false, tag:"예정", who:"공공기관 당첨 확인", summary:"무역협회·키움 펀드 퀴즈·NH-Amundi·밤밤곡곡·레드플래그·인사처TV·서울 인플루언서 등 17건."},
+  {d:"2026-12-15", time:"10:00", done:false, tag:"예정", who:"무신사 후기", summary:"후기 미작성 시 마감(12/18) 리마인드."},
+  {d:"2026-12-21", time:"15:00", done:false, tag:"예정", who:"공공기관 당첨 확인", summary:"유니클로 감사제 스레드 이벤트 DM 확인."},
+  {d:"2026-12-31", time:"15:00", done:false, tag:"예정", who:"공공기관 당첨 확인", summary:"머큐어 서울 마곡 릴스·삼성스토어·삼다소담 웹진·TIME ETF 등."}
+];
+
+/* =========================================================
+   렌더링
+   ========================================================= */
+var TODAY = "2026-11-30";
+var state = {cat:"all", status:"all", q:"", date:null, sort:"date"};
+var $ = function(id){ return document.getElementById(id); };
+
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+var DOW = ["일","월","화","수","목","금","토"];
+function parseDate(d){
+  if(!d) return null;
+  var p = d.split("-").map(Number);
+  return new Date(Date.UTC(p[0], p[1]-1, p[2]));
+}
+function fmtDate(d){
+  var dt = parseDate(d);
+  if(!dt) return "";
+  return (dt.getUTCMonth()+1) + "/" + dt.getUTCDate();
+}
+function fmtDateDow(d){
+  var dt = parseDate(d);
+  if(!dt) return "";
+  return (dt.getUTCMonth()+1) + "/" + dt.getUTCDate() + " (" + DOW[dt.getUTCDay()] + ")";
+}
+function daysFrom(d){
+  var a = parseDate(TODAY), b = parseDate(d);
+  if(!b) return null;
+  return Math.round((b - a) / 86400000);
+}
+function dLabel(d){
+  var n = daysFrom(d);
+  if(n === null) return "";
+  if(n === 0) return "오늘";
+  if(n === 1) return "내일";
+  return "D-" + n;
+}
+function statusClass(st){ return STATUS_CLASS[st] || "st-done"; }
+
+/* ---------- KPI ---------- */
+function renderKpis(){
+  var pendingN = 0;
+  ITEMS.forEach(function(it){ if(it.st === "발표대기" && (it.cat === "trial" || it.cat === "giveaway")) pendingN += it.n; });
+  var checkN = 0;
+  ITEMS.forEach(function(it){ if(it.st === "확인필요") checkN += 1; });
+  var dailyN = 0, scheduledN = 0;
+  ITEMS.forEach(function(it){
+    if(it.cat !== "routine") return;
+    if(/매일|2시간|1시간/.test(it.dl)) dailyN++; else scheduledN++;
+  });
+  var weekN = 0;
+  ITEMS.forEach(function(it){
+    var n = daysFrom(it.d);
+    if(n !== null && n >= 0 && n <= 7 && it.cat !== "routine" && it.n > 0) weekN += 1;
+  });
+  var weekRounds = ROUNDS.filter(function(r){ var n = daysFrom(r.d); return n !== null && n >= 0 && n <= 7; }).length;
+
+  var cards = [
+    {cls:"k1", label:"진행 중 응모·체험단", value:pendingN, unit:"건", hint:"발표 대기 기준 · 무신사 미확정 13건은 별도"},
+    {cls:"k2", label:"당첨 · 적립", value:"1", unit:"건", hint:"무신사 첫 당첨(0원) · 네이버페이 3,299원(+31)"},
+    {cls:"k3", label:"매일 자동 실행", value:dailyN, unit:"개", hint:"아침 브리핑·적립·탐색 + 메일 감시 4종"},
+    {cls:"k4", label:"7일 안 확인·마감", value:weekN, unit:"항목", hint:"예약 확인 회차 " + weekRounds + "회 포함"},
+    {cls:"k5", label:"확인 필요", value:checkN, unit:"건", hint:"결정·승인·차단 해소가 필요한 항목"}
+  ];
+  $("kpis").innerHTML = cards.map(function(c){
+    return '<div class="kpi ' + c.cls + '">' +
+      '<div class="label">' + esc(c.label) + '</div>' +
+      '<div class="value">' + esc(String(c.value)) + '<small>' + esc(c.unit) + '</small></div>' +
+      '<div class="hint">' + esc(c.hint) + '</div></div>';
+  }).join("");
+}
+
+/* ---------- 급한 일 ---------- */
+function renderUrgent(){
+  var urgent = ITEMS.filter(function(it){ return it.urgent; });
+  $("urgent").innerHTML = urgent.map(function(it){
+    return '<div class="urgent-card"><span class="u-ico" aria-hidden="true">⏰</span>' +
+      '<div><h4>' + esc(it.t) + '</h4><p>' + esc(it.urgent) + '</p></div>' +
+      '<button class="u-link" data-open="' + esc(it.id) + '">자세히 →</button></div>';
+  }).join("");
+}
+
+/* ---------- 탭 ---------- */
+var TABS = [
+  {key:"all", label:"전체", emoji:"🗂"},
+  {key:"win", label:"당첨·후기", emoji:"🎉"},
+  {key:"trial", label:"체험단", emoji:"🛒"},
+  {key:"giveaway", label:"경품·설문·SNS", emoji:"🎁"},
+  {key:"money", label:"적립·수익화", emoji:"💰"},
+  {key:"routine", label:"매일·예약 루틴", emoji:"⏰"},
+  {key:"waiting", label:"대기·확인필요", emoji:"⏳"}
+];
+function countFor(key){
+  if(key === "all") return ITEMS.length;
+  return ITEMS.filter(function(it){ return it.cat === key; }).length;
+}
+function renderTabs(){
+  $("tabs").innerHTML = TABS.map(function(t){
+    var sel = state.cat === t.key;
+    return '<button class="tab" role="tab" aria-selected="' + (sel ? "true" : "false") + '" data-cat="' + t.key + '">' +
+      '<span aria-hidden="true">' + t.emoji + '</span>' + esc(t.label) +
+      '<span class="cnt">' + countFor(t.key) + '</span></button>';
+  }).join("");
+}
+
+/* ---------- 타임라인 ---------- */
+function dateMap(){
+  var map = {};
+  ITEMS.forEach(function(it){
+    if(!it.d) return;
+    if(it.cat === "routine" && it.st === "자동실행" && /매일|2시간|1시간/.test(it.dl)) return;
+    (map[it.d] = map[it.d] || {items:[], rounds:[]}).items.push(it);
+  });
+  ROUNDS.forEach(function(r){
+    (map[r.d] = map[r.d] || {items:[], rounds:[]}).rounds.push(r);
+  });
+  return map;
+}
+function renderTimeline(){
+  var map = dateMap();
+  var dates = Object.keys(map).sort();
+  $("timeline").innerHTML = dates.map(function(d){
+    var m = map[d];
+    var cnt = m.items.reduce(function(a, it){ return a + (it.n || 1); }, 0);
+    var day = parseDate(d).getUTCDay();
+    var isToday = d === TODAY;
+    var on = state.date === d;
+    var dots = "";
+    var seen = {};
+    m.items.forEach(function(it){
+      if(seen[it.cat]) return; seen[it.cat] = 1;
+      dots += '<span class="dot" style="background:' + CATS[it.cat].color + '"></span>';
+    });
+    return '<button class="day' + (isToday ? " is-today" : "") + '" aria-pressed="' + (on ? "true" : "false") + '" data-day="' + d + '">' +
+      '<span class="d-date">' + fmtDate(d) + '<span class="d-dow">' + DOW[day] + '</span></span>' +
+      '<span class="d-meta"><span class="d-count">' + cnt + '건</span>' +
+      (m.rounds.length ? '<span>· 확인 ' + m.rounds.length + '회</span>' : '') + '</span>' +
+      '<span class="d-meta">' + dots + '<span>' + (isToday ? "오늘" : dLabel(d)) + '</span></span></button>';
+  }).join("");
+}
+
+/* ---------- 회차 ---------- */
+function renderRounds(){
+  $("rounds").innerHTML = ROUNDS.map(function(r){
+    var n = daysFrom(r.d);
+    var past = n !== null && n < 0;
+    return '<div class="round' + (r.done || past ? " done" : "") + '">' +
+      '<div class="round-head"><strong>' + fmtDateDow(r.d) + ' ' + esc(r.time) + '</strong>' +
+      '<span class="r-when">' + esc(r.who) + '</span>' +
+      '<span class="r-tag">' + esc(r.done ? "완료" : (n === 0 ? "오늘" : (n === 1 ? "내일" : "D-" + n))) + '</span></div>' +
+      '<p>' + esc(r.summary) + '</p></div>';
+  }).join("");
+}
+
+/* ---------- 목록 ---------- */
+function match(it){
+  if(state.cat !== "all" && it.cat !== state.cat) return false;
+  if(state.status !== "all" && it.st !== state.status) return false;
+  if(state.date && it.d !== state.date) return false;
+  if(state.q){
+    var hay = [it.t, it.s, it.host, it.prize, it.dl, (it.notes||[]).join(" "), (it.rows||[]).map(function(r){ return r.join(" "); }).join(" ")].join(" ").toLowerCase();
+    if(hay.indexOf(state.q.toLowerCase()) < 0) return false;
+  }
+  return true;
+}
+var ST_ORDER = {"당첨":0, "확인필요":1, "발표대기":2, "자동실행":3, "확인완료":4};
+var CAT_ORDER = {win:0, trial:1, giveaway:2, money:3, routine:4, waiting:5};
+function sortItems(a, b){
+  if(state.sort === "status"){
+    var d = (ST_ORDER[a.st] || 9) - (ST_ORDER[b.st] || 9);
+    if(d) return d;
+  } else if(state.sort === "cat"){
+    var c = (CAT_ORDER[a.cat] || 9) - (CAT_ORDER[b.cat] || 9);
+    if(c) return c;
+  }
+  var an = daysFrom(a.d), bn = daysFrom(b.d);
+  if(an === null && bn === null) return 0;
+  if(an === null) return 1;
+  if(bn === null) return -1;
+  return an - bn;
+}
+function cardHtml(it){
+  var c = CATS[it.cat];
+  var badge = 'st-' + ({ "발표대기":"wait", "당첨":"win", "자동실행":"auto", "확인필요":"check", "확인완료":"done" }[it.st] || "done");
+  return '<article class="card" data-cat="' + it.cat + '" style="--accent:' + c.color + ';--accent-soft:' + c.soft + '">' +
+    '<div class="card-top"><span class="cat-tag">' + c.emoji + ' ' + esc(c.label) + '</span>' +
+    '<span class="badge ' + badge + '">' + esc(it.st) + '</span></div>' +
+    '<h3>' + esc(it.t) + '</h3>' +
+    (it.s ? '<p class="sub">' + esc(it.s) + '</p>' : '') +
+    '<div class="meta">' +
+      (it.d ? '<span class="m-date">' + esc(fmtDateDow(it.d)) + ' · ' + esc(it.dl || "") + '</span>' : '<span class="m-date">' + esc(it.dl||"상시") + '</span>') +
+      '<span class="m-host">' + esc(it.host) + '</span>' +
+    '</div>' +
+    '<div class="card-foot"><span class="count-chip">' + (it.n ? (it.n === 1 ? "1건" : it.n + "건") : (it.cat === "routine" ? "루틴" : "요약")) + '</span>' +
+    '<button class="more" data-open="' + esc(it.id) + '">자세히 →</button></div>' +
+    '</article>';
+}
+function renderList(){
+  var list = ITEMS.filter(match).sort(sortItems);
+  $("list").innerHTML = list.map(cardHtml).join("");
+  $("empty").hidden = list.length > 0;
+  var totalN = list.reduce(function(a, it){ return a + (it.n || 0); }, 0);
+  $("resultCount").innerHTML = '<b>' + list.length + '</b>개 항목 · <b>' + totalN + '</b>건';
+  var bits = [];
+  if(state.cat !== "all") bits.push(CATS[state.cat].emoji + " " + CATS[state.cat].label);
+  if(state.date) bits.push(fmtDateDow(state.date));
+  if(state.status !== "all") bits.push(state.status);
+  if(state.q) bits.push('"' + state.q + '"');
+  $("listSub").textContent = bits.length ? bits.join(" · ") : "전체 " + ITEMS.length + "개 항목";
+  $("listTitle").querySelector("h2").textContent = state.cat === "all" ? "🗂 챙기는 것 전체" : CATS[state.cat].emoji + " " + CATS[state.cat].label;
+}
+
+/* ---------- 상세 ---------- */
+var lastFocus = null;
+function openDetail(id){
+  var it = null;
+  ITEMS.forEach(function(x){ if(x.id === id) it = x; });
+  if(!it) return;
+  var c = CATS[it.cat];
+  $("mTitle").textContent = it.t;
+  $("mTags").innerHTML = '<span class="cat-tag" style="--accent:' + c.color + ';--accent-soft:' + c.soft + ';color:' + c.color + ';background:' + c.soft + '">' + c.emoji + ' ' + esc(c.label) + '</span>' +
+    '<span class="badge st-' + ({ "발표대기":"wait","당첨":"win","자동실행":"auto","확인필요":"check","확인완료":"done" }[it.st]||"done") + '">' + esc(it.st) + '</span>' +
+    (it.n ? '<span class="badge st-done">' + it.n + '건</span>' : '');
+  var rows = [["주최", it.host], ["경품", it.prize], ["응모", it.applied], ["일정", (it.d ? fmtDateDow(it.d) + " · " : "") + (it.dl || "")]];
+  (it.rows || []).forEach(function(r){
+    if(r[1] === undefined || r[1] === null || r[1] === "") return;
+    rows.push([r[0], r[1]]);
+  });
+  $("mRows").innerHTML = rows.map(function(r){
+    return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+  }).join("");
+  $("mNotes").innerHTML = (it.notes && it.notes.length)
+    ? '<h4>확인한 점 · 남은 일</h4><ul>' + it.notes.map(function(n){ return '<li>' + esc(n) + '</li>'; }).join("") + '</ul>'
+    : '<h4>메모</h4><p style="margin:0;font-size:13px">특이사항 없음.</p>';
+  $("mLinks").innerHTML = (it.links && it.links.length)
+    ? it.links.map(function(l){ return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(l[0]) + ' ↗</a>'; }).join("")
+    : "";
+  $("mSrc").textContent = it.src ? "출처: " + it.src : "";
+  lastFocus = document.activeElement;
+  $("modal").classList.add("open");
+  document.body.style.overflow = "hidden";
+  $("mTitle").setAttribute("tabindex","-1");
+  $("mTitle").focus();
+}
+function closeDetail(){
+  $("modal").classList.remove("open");
+  document.body.style.overflow = "";
+  if(lastFocus && lastFocus.focus) lastFocus.focus();
+}
+
+/* ---------- 이벤트 ---------- */
+function sync(){
+  renderTabs(); renderTimeline(); renderList();
+}
+document.addEventListener("click", function(e){
+  var t = e.target.closest ? e.target.closest("[data-cat],[data-day],[data-open],[data-close]") : null;
+  if(!t) return;
+  if(t.hasAttribute("data-cat") && t.classList.contains("tab")){
+    state.cat = t.getAttribute("data-cat"); state.date = null; sync(); return;
+  }
+  if(t.hasAttribute("data-day")){
+    var d = t.getAttribute("data-day");
+    state.date = (state.date === d) ? null : d;
+    sync();
+    $("list").scrollIntoView({behavior:"smooth", block:"start"});
+    return;
+  }
+  if(t.hasAttribute("data-open")){ openDetail(t.getAttribute("data-open")); return; }
+  if(t.hasAttribute("data-close")){ closeDetail(); return; }
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape" && $("modal").classList.contains("open")) closeDetail();
+  if(e.key === "/" && document.activeElement !== $("q")){ e.preventDefault(); $("q").focus(); }
+});
+$("q").addEventListener("input", function(e){ state.q = e.target.value.trim(); renderList(); });
+$("statusFilter").addEventListener("change", function(e){ state.status = e.target.value; renderList(); });
+$("sortBy").addEventListener("change", function(e){ state.sort = e.target.value; renderList(); });
+$("resetBtn").addEventListener("click", function(){
+  state = {cat:"all", status:"all", q:"", date:null, sort:"date"};
+  $("q").value = ""; $("statusFilter").value = "all"; $("sortBy").value = "date";
+  sync();
+});
+$("themeBtn").addEventListener("click", function(){
+  var cur = document.documentElement.getAttribute("data-theme");
+  var next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  this.textContent = next === "dark" ? "☀️" : "🌙";
+});
+if(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches){
+  document.documentElement.setAttribute("data-theme","dark");
+  $("themeBtn").textContent = "☀️";
+}
+
+renderUrgent();
+renderKpis();
+renderRounds();
+sync();
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>

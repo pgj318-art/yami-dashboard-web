@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="얌이 대시보드 아이콘">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9284f5"/>
+      <stop offset="1" stop-color="#5b47b8"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf9ff"/>
+      <stop offset="1" stop-color="#e6dcff"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#bg)"/>
+
+  <!-- 고양이 귀 -->
+  <path d="M139 176 C132 138 141 116 160 114 C179 112 196 130 203 156 Z" fill="#efe7ff"/>
+  <path d="M373 176 C380 138 371 116 352 114 C333 112 316 130 309 156 Z" fill="#efe7ff"/>
+  <path d="M156 166 C153 145 158 134 166 133 C176 132 183 143 186 158 Z" fill="#f6a8c8"/>
+  <path d="M356 166 C359 145 354 134 346 133 C336 132 329 143 326 158 Z" fill="#f6a8c8"/>
+
+  <!-- 'ㅇ' 몸통(도넛) -->
+  <path fill="url(#ring)" fill-rule="evenodd"
+        d="M256 128 A144 144 0 1 1 255.9 128 Z M256 206 A66 66 0 1 0 256.1 206 Z"/>
+
+  <!-- 얼굴 -->
+  <ellipse cx="222" cy="256" rx="12" ry="16" fill="#3d2f66"/>
+  <ellipse cx="290" cy="256" rx="12" ry="16" fill="#3d2f66"/>
+  <ellipse cx="226" cy="250" rx="4" ry="5" fill="#ffffff"/>
+  <ellipse cx="294" cy="250" rx="4" ry="5" fill="#ffffff"/>
+  <ellipse cx="200" cy="288" rx="17" ry="10" fill="#f6a8c8" opacity="0.75"/>
+  <ellipse cx="312" cy="288" rx="17" ry="10" fill="#f6a8c8" opacity="0.75"/>
+  <path d="M248 282 L264 282 L256 291 Z" fill="#e0608f"/>
+  <path d="M256 291 C256 301 244 303 241 295 M256 291 C256 301 268 303 271 295"
+        fill="none" stroke="#3d2f66" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- 수염 -->
+  <path d="M168 268 L130 260 M168 284 L128 286" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+  <path d="M344 268 L382 260 M344 284 L384 286" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+</svg>
